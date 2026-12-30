@@ -6,10 +6,12 @@ import {
 } from '../utils/shareWhatsAppPdf';
 
 /**
- * Shared hook for downloading PDF documents and sending them via WhatsApp
- * reliably across desktop, Android Chrome, and iPhone Safari.
+ * Shared hook for downloading PDF documents and sending the actual PDF + message
+ * via WhatsApp across mobile (Android / iPhone) and desktop browsers.
  */
 export function usePdfWhatsAppShare({
+  title,
+  messageWithPdf,
   customerMobile,
   whatsappUrlWithPdf,
   downloadPdf,
@@ -42,21 +44,22 @@ export function usePdfWhatsAppShare({
         buildPdfFile: createPdfFile,
         whatsappUrl: whatsappUrlWithPdf,
         customerMobile,
+        title,
+        text: messageWithPdf,
         preparedWindow,
       });
 
-      if (result.status === 'opened') {
-        setShareState(result);
+      if (result.status === 'shared' || result.status === 'cancelled') {
+        setShareState(null);
+      } else if (result.status === 'opened') {
+        setShareState(null);
         notify?.(
-          `PDF डाउनलोड झाली (${result.fileName}). WhatsApp मध्ये फक्त ही PDF फाईल अटॅच करून पाठवा.`,
+          `PDF डाउनलोड झाली (${result.fileName}). WhatsApp मध्ये ही PDF अटॅच करून पाठवा.`,
           'info'
         );
       } else {
         setShareState(result);
-        notify?.(
-          `PDF डाउनलोड झाली! आता "${customerMobile}" वर WhatsApp उघडण्यासाठी हिरवे बटण दाबा.`,
-          'success'
-        );
+        notify?.('PDF तयार आहे! खालील हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
       }
     } catch (err) {
       closePreparedWindow(preparedWindow);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import shopLogo from '../assets/msk-logo.jpg';
+import { DEVELOPER_NAME, DEVELOPER_URL } from '../constants/appConstants';
 import MobileBottomNav from './MobileBottomNav';
 import {
   BarChartIcon,
@@ -75,6 +76,17 @@ export default function Layout({ activePage, onNavigate, onLogout, shopSettings,
         <div className="sidebar-footer">
           <div>DB: MSKElectromnicsShop</div>
           <div>Online Electric Shop System</div>
+          <div style={{ marginTop: 6 }}>
+            Developed by{' '}
+            <a
+              href={DEVELOPER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="developer-credit-link"
+            >
+              {DEVELOPER_NAME}
+            </a>
+          </div>
           <button
             type="button"
             className="btn btn-sm sidebar-logout-btn"

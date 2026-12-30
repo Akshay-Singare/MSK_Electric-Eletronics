@@ -304,7 +304,7 @@ export default function NewBillPage({ initialQuotation, onBillCreated, notify })
       </div>
 
       <form onSubmit={handleSaveBillClick} noValidate className="billing-grid">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className="billing-main-col">
           <CustomerSelectCard
             selectedCustomerId={selectedCustomerId}
             customerName={customerName}

@@ -28,6 +28,8 @@ export default function BillReceiptModal({ open, sale, shopSettings, onClose, no
     handleDownloadPdf,
     handleSendWhatsAppWithPdf,
   } = usePdfWhatsAppShare({
+    title: `Bill ${safeSale.billNumber}`,
+    messageWithPdf,
     customerMobile: safeSale.customerMobile,
     whatsappUrlWithPdf,
     downloadPdf: () => downloadBillPdf(sale, shopSettings),
@@ -68,25 +70,25 @@ export default function BillReceiptModal({ open, sale, shopSettings, onClose, no
             <DownloadIcon size={16} />
             {busy === 'pdf' ? 'PDF तयार होत आहे...' : 'Download PDF'}
           </button>
+          <button
+            type="button"
+            className="btn btn-whatsapp"
+            disabled={Boolean(busy)}
+            onClick={handleSendWhatsAppWithPdf}
+          >
+            <WhatsAppIcon size={16} />
+            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF + Message (WhatsApp)'}
+          </button>
           <a
             href={directWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-whatsapp"
+            className="btn btn-secondary"
             title={`Open WhatsApp chat with ${sale.customerMobile}`}
           >
-            <WhatsAppIcon size={16} />
-            Send WhatsApp ({sale.customerMobile})
-          </a>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={Boolean(busy)}
-            onClick={handleSendWhatsAppWithPdf}
-          >
             <WhatsAppIcon size={15} />
-            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'PDF + WhatsApp'}
-          </button>
+            Message Only
+          </a>
         </>
       }
     >

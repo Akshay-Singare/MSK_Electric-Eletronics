@@ -4,6 +4,7 @@ import shopLogo from '../assets/msk-logo.jpg';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
 import { DownloadIcon, PrintIcon } from '../components/Icons';
 import { PaymentStatusBadge } from '../components/StatusBadge';
+import { DEVELOPER_NAME, DEVELOPER_URL } from '../constants/appConstants';
 import {
   formatCurrency,
   formatDateTime,
@@ -256,6 +257,17 @@ export default function PublicReceiptPage({ type, token, shopSettings }) {
                 )}
                 <div style={{ marginTop: 5, fontSize: 11 }}>
                   {isQuotation ? 'Digital Quotation' : 'Digital Bill Pavti'} • {shop.shopNameEn}
+                </div>
+                <div className="no-print" style={{ marginTop: 4, fontSize: 11 }}>
+                  Developed by{' '}
+                  <a
+                    href={DEVELOPER_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="developer-credit-link-dark"
+                  >
+                    {DEVELOPER_NAME}
+                  </a>
                 </div>
               </div>
             </div>

@@ -8,8 +8,14 @@ function normalizeIndianPhone(mobile) {
   return digits;
 }
 
+function getWebsiteUrl() {
+  if (typeof window === 'undefined' || !window.location?.origin) return '';
+  return window.location.origin;
+}
+
 function appendShopFooter(lines, shop) {
-  if (shop.address || shop.phoneText) {
+  const websiteUrl = getWebsiteUrl();
+  if (shop.address || shop.phoneText || websiteUrl) {
     lines.push('');
     if (shop.address) {
       lines.push(`पत्ता: ${shop.address}`);
@@ -17,13 +23,11 @@ function appendShopFooter(lines, shop) {
     if (shop.phoneText) {
       lines.push(`संपर्क: ${shop.phoneText}`);
     }
+    if (websiteUrl) {
+      lines.push(`वेबसाइट: ${websiteUrl}`);
+    }
   }
   lines.push('', shop.footerMr);
-}
-
-function buildPublicDocUrl(paramName, token) {
-  if (!token || typeof window === 'undefined') return '';
-  return `${window.location.origin}/?${paramName}=${encodeURIComponent(token)}`;
 }
 
 /**
@@ -34,7 +38,6 @@ function buildPublicDocUrl(paramName, token) {
 export function buildMarathiBillMessage(sale, shopSettings, { pdfIncluded = false } = {}) {
   const shop = resolveShopInfo(shopSettings);
   const customerName = sale?.customerName || 'ग्राहक';
-  const publicBillUrl = buildPublicDocUrl('pavti', sale?.shareToken);
   const lines = [
     `*नमस्कार ${customerName} जी,*`,
     '',
@@ -54,9 +57,7 @@ export function buildMarathiBillMessage(sale, shopSettings, { pdfIncluded = fals
     lines.push('पेमेंट स्थिती: *पूर्ण रक्कम जमा झाली आहे.*');
   }
 
-  if (publicBillUrl) {
-    lines.push('', '*आपली PDF बिल पावती पाहण्यासाठी व डाउनलोड करण्यासाठी खालील लिंकवर क्लिक करा:*', publicBillUrl);
-  } else if (pdfIncluded) {
+  if (pdfIncluded) {
     lines.push('', 'आपली सविस्तर बिल पावती या मेसेजसोबत *PDF स्वरूपात* जोडली आहे.');
   }
 
@@ -114,7 +115,7 @@ export function buildCustomerReminderUrl(customer, shopSettings) {
 
 export function buildMarathiQuotationMessage(quotation, shopSettings, { pdfIncluded = false } = {}) {
   const shop = resolveShopInfo(shopSettings);
-  const publicQtnUrl = buildPublicDocUrl('qtn', quotation?.shareToken);
+  const websiteUrl = getWebsiteUrl();
   const lines = [
     `*नमस्कार ${quotation.customerName || 'ग्राहक'} जी,*`,
     '',
@@ -126,9 +127,7 @@ export function buildMarathiQuotationMessage(quotation, shopSettings, { pdfInclu
     `*एकूण अंदाजे रक्कम: ${formatCurrency(quotation.totalAmount)}*`,
   ];
 
-  if (publicQtnUrl) {
-    lines.push('', '*आपले PDF कोटेशन पाहण्यासाठी व डाउनलोड करण्यासाठी खालील लिंकवर क्लिक करा:*', publicQtnUrl);
-  } else if (pdfIncluded) {
+  if (pdfIncluded) {
     lines.push('', 'आपले सविस्तर कोटेशन या मेसेजसोबत *PDF स्वरूपात* जोडले आहे.');
   }
 
@@ -137,13 +136,16 @@ export function buildMarathiQuotationMessage(quotation, shopSettings, { pdfInclu
     lines.push(`अतिरिक्त टीप: ${quotation.notes}`);
   }
 
-  if (shop.address || shop.phoneText) {
+  if (shop.address || shop.phoneText || websiteUrl) {
     lines.push('');
     if (shop.address) {
       lines.push(`पत्ता: ${shop.address}`);
     }
     if (shop.phoneText) {
       lines.push(`संपर्क: ${shop.phoneText}`);
+    }
+    if (websiteUrl) {
+      lines.push(`वेबसाइट: ${websiteUrl}`);
     }
   }
   lines.push('', `${shop.shopNameMr} ला भेट दिल्याबद्दल धन्यवाद!`, 'अतूट नातं एक विश्वासाचं...');

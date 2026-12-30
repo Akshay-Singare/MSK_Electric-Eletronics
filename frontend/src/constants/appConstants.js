@@ -9,6 +9,8 @@ export const PAYMENT_MODES = [
 ];
 
 export const SHOP_MAPS_URL = 'https://maps.app.goo.gl/kgGz2SiVSX78GJm8A';
+export const DEVELOPER_NAME = 'NowOrNever Technologies';
+export const DEVELOPER_URL = 'https://portfolio-inky-eight-d38f5641zv.vercel.app/';
 
 export const DEFAULT_SHOP_SETTINGS = {
   shopName: 'MSK Electric & Electronics',

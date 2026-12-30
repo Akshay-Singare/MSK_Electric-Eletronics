@@ -4,6 +4,7 @@ import HomeContactSection from '../components/home/HomeContactSection';
 import HomeHero from '../components/home/HomeHero';
 import HomeNavbar from '../components/home/HomeNavbar';
 import HomeProductsSection from '../components/home/HomeProductsSection';
+import { DEVELOPER_NAME, DEVELOPER_URL } from '../constants/appConstants';
 import { buildInquiryWhatsAppUrl, resolveShopInfo } from '../utils/shopUtils';
 
 const HIGHLIGHTS = [
@@ -100,6 +101,17 @@ export default function HomePage({ shopSettings, isLoggedIn, onOpenLogin }) {
             <strong style={{ color: '#f8fafc' }}>{shop.shopNameEn}</strong> — {shop.shopNameMr}
           </div>
           <div>{shop.footerMr}</div>
+          <div>
+            Developed by{' '}
+            <a
+              href={DEVELOPER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="developer-credit-link"
+            >
+              {DEVELOPER_NAME}
+            </a>
+          </div>
         </div>
       </footer>
     </div>

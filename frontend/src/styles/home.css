@@ -345,6 +345,29 @@
   flex-shrink: 0;
 }
 
+.developer-credit-link {
+  color: #f5c542;
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px dotted rgba(245, 197, 66, 0.55);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.developer-credit-link:hover {
+  color: #fde68a;
+  border-bottom-color: #fde68a;
+}
+
+.developer-credit-link-dark {
+  color: #1d4ed8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.developer-credit-link-dark:hover {
+  text-decoration: underline;
+}
+
 .home-footer {
   margin-top: auto;
   background: #070a12;

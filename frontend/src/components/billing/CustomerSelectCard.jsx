@@ -62,22 +62,22 @@ export default function CustomerSelectCard({
 
   return (
     <div className="card">
-      <div className="card-header">
+      <div className="card-header billing-customer-header">
         <h2 className="card-title">1. Customer Details (ग्राहक माहिती)</h2>
-        <div className="tabs" style={{ marginBottom: 0 }}>
+        <div className="tabs billing-customer-tabs" style={{ marginBottom: 0 }}>
           <button
             type="button"
             className={`tab-btn ${mode === 'existing' ? 'active' : ''}`}
             onClick={() => switchMode('existing')}
           >
-            Existing Customer (जुना ग्राहक)
+            Existing (जुना ग्राहक)
           </button>
           <button
             type="button"
             className={`tab-btn ${mode === 'new' ? 'active' : ''}`}
             onClick={() => switchMode('new')}
           >
-            + New Customer (नवीन)
+            + New (नवीन)
           </button>
         </div>
       </div>

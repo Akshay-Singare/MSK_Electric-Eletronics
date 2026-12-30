@@ -1,17 +1,12 @@
 /**
- * Reliable PDF download + WhatsApp opener across desktop, Android Chrome, and iPhone Safari.
+ * Shares the actual PDF File + Marathi message (with shop website link) directly via WhatsApp.
  *
- * Important browser constraint:
- * - `https://api.whatsapp.com/send?phone=91...&text=...` opens the EXACT customer chat,
- *   but cannot auto-attach a local PDF file.
- * - `navigator.share({ files })` attaches the PDF file, but does NOT target a specific number.
- *
- * So the reliable flow is:
- * 1) Download the PDF (and keep the File object ready for zero-await native file sharing).
- * 2) Pre-open a tab synchronously on desktop to open the exact customer chat without popup blockers.
- * 3) On phones, show a crisp one-tap banner with BOTH:
- *    - Direct `<a href="api.whatsapp.com/send?phone=...">` to the exact customer number
- *    - Fresh-gesture `Share PDF` button (zero `await`, so iOS Safari never throws NotAllowedError)
+ * - On Android / iPhone supporting Web Share Level 2 (`navigator.canShare({ files })`):
+ *   Sends the real PDF file + message directly to the native share sheet (no unwanted download!).
+ *   If iOS Safari expires the gesture during async PDF rendering, returns `needs_tap`
+ *   so the user gets a zero-await button that shares the PDF + message cleanly on the next tap.
+ * - On desktop browsers (where file sharing into WhatsApp Web is blocked by the browser):
+ *   Downloads the PDF and navigates a pre-opened tab directly to the customer's WhatsApp chat.
  */
 export function triggerBlobDownload(blob, fileName) {
   const url = URL.createObjectURL(blob);
@@ -68,12 +63,11 @@ export function openInPreparedWindow(preparedWindow, url) {
       preparedWindow.location.href = url;
       return true;
     } catch {
-      // Fall through to standard window.open
+      // Fall through
     }
   }
   try {
-    const opened = window.open(url, '_blank', 'noopener,noreferrer');
-    return Boolean(opened);
+    return Boolean(window.open(url, '_blank', 'noopener,noreferrer'));
   } catch {
     return false;
   }
@@ -93,34 +87,56 @@ export async function sharePdfViaWhatsApp({
   buildPdfFile,
   whatsappUrl,
   customerMobile,
+  title,
+  text,
   preparedWindow,
 }) {
   const pdfFile = await buildPdfFile();
   const fileName = pdfFile.name;
   const supportsFileShare = canShareFiles(pdfFile);
 
-  // Always download the PDF so it is saved locally on phone & desktop.
-  triggerBlobDownload(pdfFile, fileName);
-
-  // On desktop, navigate the pre-opened tab straight to the customer's WhatsApp chat.
-  if (!isMobileBrowser()) {
-    const opened = openInPreparedWindow(preparedWindow, whatsappUrl);
-    return {
-      status: opened ? 'opened' : 'needs_tap',
-      pdfFile,
-      fileName,
-      whatsappUrl,
-      customerMobile,
-      supportsFileShare,
-    };
+  // On mobile phones with native file sharing: send the actual PDF + message directly (NO download!)
+  if (supportsFileShare && isMobileBrowser()) {
+    try {
+      await navigator.share({ files: [pdfFile], title, text });
+      closePreparedWindow(preparedWindow);
+      return {
+        status: 'shared',
+        pdfFile,
+        fileName,
+        whatsappUrl,
+        customerMobile,
+        supportsFileShare,
+      };
+    } catch (err) {
+      closePreparedWindow(preparedWindow);
+      if (err?.name === 'AbortError') {
+        return {
+          status: 'cancelled',
+          pdfFile,
+          fileName,
+          whatsappUrl,
+          customerMobile,
+          supportsFileShare,
+        };
+      }
+      // iOS Safari expired gesture after html2canvas: return needs_tap WITHOUT downloading.
+      return {
+        status: 'needs_tap',
+        pdfFile,
+        fileName,
+        whatsappUrl,
+        customerMobile,
+        supportsFileShare,
+      };
+    }
   }
 
-  // On phones, return `needs_tap` so the user gets an unmistakable zero-await choice:
-  // 1) Open WhatsApp DIRECTLY to the exact customer number (`api.whatsapp.com/send?phone=91...`)
-  // 2) Share PDF file directly via the phone's Share Sheet (no expired gesture!)
-  closePreparedWindow(preparedWindow);
+  // Fallback for desktop / browsers without file share support
+  triggerBlobDownload(pdfFile, fileName);
+  const opened = openInPreparedWindow(preparedWindow, whatsappUrl);
   return {
-    status: 'needs_tap',
+    status: opened ? 'opened' : 'needs_tap',
     pdfFile,
     fileName,
     whatsappUrl,

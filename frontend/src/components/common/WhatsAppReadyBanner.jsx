@@ -3,9 +3,8 @@ import { triggerBlobDownload } from '../../utils/shareWhatsAppPdf';
 import { DownloadIcon, WhatsAppIcon } from '../Icons';
 
 /**
- * Displayed right after PDF generation so the owner has instant, zero-await buttons:
- * - Open WhatsApp directly to the exact customer phone number (real <a> link, never blocked)
- * - Share the generated PDF file via the mobile OS share sheet (fresh user gesture)
+ * Shown right after async PDF rendering if a mobile browser (like iOS Safari)
+ * requires a fresh zero-await tap to launch the WhatsApp share sheet with the PDF attached.
  */
 export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss, notify }) {
   const bannerRef = useRef(null);
@@ -26,7 +25,7 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
       onDismiss?.();
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        notify?.('कृपया "Open WhatsApp" दाबून डाउनलोड झालेली PDF अटॅच करा.', 'info');
+        notify?.('कृपया "Download PDF" करून "Open Chat" मध्ये अटॅच करा.', 'info');
       }
     }
   };
@@ -45,30 +44,30 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
       }}
     >
       <div style={{ fontWeight: 700, fontSize: 13 }}>
-        PDF डाउनलोड झाली आहे ({fileName}).
-        {customerMobile ? ` आता ${customerMobile} ला पाठवण्यासाठी खालील बटण दाबा:` : ''}
+        PDF तयार आहे ({fileName}).
+        {customerMobile ? ` (${customerMobile})` : ''} आता खालील बटण दाबून पाठवा:
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {supportsFileShare && (
+          <button
+            type="button"
+            className="btn btn-sm btn-whatsapp"
+            onClick={handleTapShare}
+          >
+            <WhatsAppIcon size={15} />
+            Share PDF + Message (WhatsApp)
+          </button>
+        )}
+
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-sm btn-whatsapp"
+          className={`btn btn-sm ${supportsFileShare ? 'btn-secondary' : 'btn-whatsapp'}`}
         >
-          <WhatsAppIcon size={15} />
-          Open WhatsApp{customerMobile ? ` (${customerMobile})` : ''}
+          <WhatsAppIcon size={14} />
+          Open Chat Only{customerMobile ? ` (${customerMobile})` : ''}
         </a>
-
-        {supportsFileShare && (
-          <button
-            type="button"
-            className="btn btn-sm btn-primary"
-            onClick={handleTapShare}
-          >
-            <WhatsAppIcon size={14} />
-            Share PDF File (WhatsApp)
-          </button>
-        )}
 
         <button
           type="button"
@@ -76,11 +75,8 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
           onClick={() => triggerBlobDownload(pdfFile, fileName)}
         >
           <DownloadIcon size={14} />
-          Download Again
+          Download PDF
         </button>
-      </div>
-      <div style={{ fontSize: 11.5, color: '#166534' }}>
-        टीप: <strong>Open WhatsApp</strong> थेट त्या ग्राहकाच्या नंबरवर मराठी मेसेजसह उघडेल — तिथे 📎 मधून डाउनलोड केलेली PDF अटॅच करा, किंवा <strong>Share PDF File</strong> दाबून थेट PDF शेअर करा.
       </div>
     </div>
   );
