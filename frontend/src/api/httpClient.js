@@ -55,7 +55,7 @@ export async function apiRequest(path, options = {}) {
     response = await fetch(url, config);
   } catch {
     throw new ApiError(
-      'Unable to connect to backend server. Make sure Spring Boot is running on ' + API_BASE_URL,
+      'Unable to connect to the server. Please check your internet connection or try again.',
       0,
       null
     );
