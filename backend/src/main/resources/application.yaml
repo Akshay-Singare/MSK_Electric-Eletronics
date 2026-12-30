@@ -12,7 +12,7 @@ spring:
   config:
     import: optional:file:.env[.properties],optional:file:backend/.env[.properties]
   datasource:
-    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:MSKElectromnicsShop}?createDatabaseIfNotExist=${DB_CREATE_IF_NOT_EXIST:true}&useSSL=${DB_USE_SSL:false}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY_RETRIEVAL:true}&serverTimezone=${DB_TIMEZONE:Asia/Kolkata}&characterEncoding=UTF-8}
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:MSKElectromnicsShop}?sslMode=VERIFY_IDENTITY
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
