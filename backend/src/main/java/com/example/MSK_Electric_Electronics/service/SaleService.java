@@ -92,6 +92,17 @@ public class SaleService {
     }
 
     @Transactional(readOnly = true)
+    public SaleResponse getPublicBillByToken(String token) {
+        String normalized = StringUtils.trimToNull(token);
+        if (normalized == null) {
+            throw new ResourceNotFoundException("Bill link is invalid");
+        }
+        Sale sale = saleRepository.findByShareToken(normalized)
+                .orElseThrow(() -> new ResourceNotFoundException("Bill not found or link expired"));
+        return saleMapper.toPublicResponse(sale);
+    }
+
+    @Transactional(readOnly = true)
     public List<SaleResponse> getSalesByCustomer(Long customerId) {
         customerService.findCustomer(customerId);
         return saleRepository.findByCustomerIdOrderBySaleDateDescIdDesc(customerId)

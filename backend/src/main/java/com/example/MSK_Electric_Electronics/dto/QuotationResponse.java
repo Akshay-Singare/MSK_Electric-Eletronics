@@ -17,6 +17,7 @@ public record QuotationResponse(
         QuotationStatus status,
         String convertedBillNumber,
         String notes,
+        String shareToken,
         List<QuotationItemResponse> items
 ) {
     public record QuotationItemResponse(

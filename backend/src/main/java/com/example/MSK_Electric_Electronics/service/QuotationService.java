@@ -54,6 +54,17 @@ public class QuotationService {
         return PageResponse.from(pageData, pageData.getContent().stream().map(quotationMapper::toResponse).toList());
     }
 
+    @Transactional(readOnly = true)
+    public QuotationResponse getPublicByToken(String token) {
+        String normalized = StringUtils.trimToNull(token);
+        if (normalized == null) {
+            throw new ResourceNotFoundException("Quotation link is invalid");
+        }
+        Quotation quotation = quotationRepository.findByShareToken(normalized)
+                .orElseThrow(() -> new ResourceNotFoundException("Quotation not found or link expired"));
+        return quotationMapper.toPublicResponse(quotation);
+    }
+
     @Transactional
     public QuotationResponse create(QuotationRequest request) {
         quotationValidator.validate(request);

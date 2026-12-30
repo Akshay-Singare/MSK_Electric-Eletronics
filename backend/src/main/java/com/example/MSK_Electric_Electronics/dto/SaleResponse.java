@@ -21,6 +21,7 @@ public record SaleResponse(
         PaymentMode paymentMode,
         String paymentStatus,
         String notes,
+        String shareToken,
         List<SaleItemResponse> items,
         List<PaymentResponse> payments
 ) {

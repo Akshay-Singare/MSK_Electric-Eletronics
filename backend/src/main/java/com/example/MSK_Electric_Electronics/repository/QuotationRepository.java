@@ -8,10 +8,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface QuotationRepository extends JpaRepository<Quotation, Long> {
 
     List<Quotation> findAllByOrderByQuotationDateDescIdDesc();
+
+    Optional<Quotation> findByShareToken(String shareToken);
 
     @Query("""
             SELECT q FROM Quotation q

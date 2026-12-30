@@ -15,6 +15,7 @@ import HomePage from './pages/HomePage';
 import InventoryPage from './pages/InventoryPage';
 import LoginPage from './pages/LoginPage';
 import NewBillPage from './pages/NewBillPage';
+import PublicReceiptPage from './pages/PublicReceiptPage';
 import QuotationsPage from './pages/QuotationsPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
@@ -95,6 +96,30 @@ export default function App() {
     setActivePage('home');
     notify('Logged out successfully.', 'info');
   };
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const publicPavtiToken = urlParams.get('pavti');
+  const publicQuotationToken = urlParams.get('qtn');
+
+  if (publicPavtiToken) {
+    return (
+      <PublicReceiptPage
+        type="bill"
+        token={publicPavtiToken}
+        shopSettings={shopSettings}
+      />
+    );
+  }
+
+  if (publicQuotationToken) {
+    return (
+      <PublicReceiptPage
+        type="quotation"
+        token={publicQuotationToken}
+        shopSettings={shopSettings}
+      />
+    );
+  }
 
   if (activePage === 'home') {
     return (

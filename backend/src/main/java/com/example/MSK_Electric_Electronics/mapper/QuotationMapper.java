@@ -26,6 +26,41 @@ public class QuotationMapper {
                 quotation.getStatus(),
                 quotation.getConvertedBillNumber(),
                 quotation.getNotes(),
+                quotation.getShareToken(),
+                itemResponses
+        );
+    }
+
+    /**
+     * Public-safe customer quotation view: strips private wholesale purchasePrice.
+     */
+    public QuotationResponse toPublicResponse(Quotation quotation) {
+        List<QuotationResponse.QuotationItemResponse> itemResponses = quotation.getItems().stream()
+                .map(item -> new QuotationResponse.QuotationItemResponse(
+                        item.getId(),
+                        null,
+                        item.getItemName(),
+                        item.getUnit(),
+                        item.getQuantity(),
+                        item.getUnitPrice(),
+                        null,
+                        item.getLineTotal(),
+                        item.getProduct() == null
+                ))
+                .toList();
+
+        return new QuotationResponse(
+                null,
+                quotation.getQuotationNumber(),
+                quotation.getCustomerName(),
+                quotation.getCustomerMobile(),
+                quotation.getCustomerAddress(),
+                quotation.getQuotationDate(),
+                quotation.getTotalAmount(),
+                quotation.getStatus(),
+                quotation.getConvertedBillNumber(),
+                quotation.getNotes(),
+                quotation.getShareToken(),
                 itemResponses
         );
     }

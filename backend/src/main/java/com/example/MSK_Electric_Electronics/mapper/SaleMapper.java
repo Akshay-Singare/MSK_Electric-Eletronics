@@ -35,6 +35,50 @@ public class SaleMapper {
                 sale.getPaymentMode(),
                 status,
                 sale.getNotes(),
+                sale.getShareToken(),
+                itemResponses,
+                paymentResponses
+        );
+    }
+
+    /**
+     * Public-safe customer receipt view: strips internal stock counts & shortage actions.
+     */
+    public SaleResponse toPublicResponse(Sale sale) {
+        String status = resolvePaymentStatus(sale.getPaidAmount(), sale.getPendingAmount());
+        List<SaleResponse.SaleItemResponse> itemResponses = sale.getItems().stream()
+                .map(item -> new SaleResponse.SaleItemResponse(
+                        item.getId(),
+                        null,
+                        item.getProductName(),
+                        item.getUnit(),
+                        item.getQuantity(),
+                        item.getUnitPrice(),
+                        item.getLineTotal(),
+                        null,
+                        null,
+                        null
+                ))
+                .toList();
+        List<SaleResponse.PaymentResponse> paymentResponses = sale.getPayments().stream()
+                .map(this::toPaymentResponse)
+                .toList();
+
+        return new SaleResponse(
+                null,
+                sale.getBillNumber(),
+                null,
+                sale.getCustomer().getName(),
+                sale.getCustomer().getMobile(),
+                sale.getCustomer().getAddress(),
+                sale.getSaleDate(),
+                sale.getTotalAmount(),
+                sale.getPaidAmount(),
+                sale.getPendingAmount(),
+                sale.getPaymentMode(),
+                status,
+                sale.getNotes(),
+                sale.getShareToken(),
                 itemResponses,
                 paymentResponses
         );

@@ -11,10 +11,13 @@ import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface SaleRepository extends JpaRepository<Sale, Long> {
 
     List<Sale> findAllByOrderBySaleDateDescIdDesc();
+
+    Optional<Sale> findByShareToken(String shareToken);
 
     List<Sale> findTop8ByOrderBySaleDateDescIdDesc();
 

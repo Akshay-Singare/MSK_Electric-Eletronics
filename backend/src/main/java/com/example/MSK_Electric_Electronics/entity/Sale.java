@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "sales")
@@ -48,6 +49,9 @@ public class Sale {
     @Column(length = 400)
     private String notes;
 
+    @Column(unique = true, length = 40)
+    private String shareToken;
+
     @OneToMany(mappedBy = "sale", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<SaleItem> items = new ArrayList<>();
@@ -72,6 +76,9 @@ public class Sale {
         }
         if (this.pendingAmount == null) {
             this.pendingAmount = BigDecimal.ZERO;
+        }
+        if (this.shareToken == null || this.shareToken.isBlank()) {
+            this.shareToken = UUID.randomUUID().toString().replace("-", "");
         }
     }
 

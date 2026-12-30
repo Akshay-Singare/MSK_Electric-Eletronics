@@ -21,6 +21,11 @@ function appendShopFooter(lines, shop) {
   lines.push('', shop.footerMr);
 }
 
+function buildPublicDocUrl(paramName, token) {
+  if (!token || typeof window === 'undefined') return '';
+  return `${window.location.origin}/?${paramName}=${encodeURIComponent(token)}`;
+}
+
 /**
  * Builds a clean, polite Marathi WhatsApp greeting message.
  * Intentionally avoids 4-byte Unicode emojis so WhatsApp Web/Desktop
@@ -29,6 +34,7 @@ function appendShopFooter(lines, shop) {
 export function buildMarathiBillMessage(sale, shopSettings, { pdfIncluded = false } = {}) {
   const shop = resolveShopInfo(shopSettings);
   const customerName = sale?.customerName || 'ग्राहक';
+  const publicBillUrl = buildPublicDocUrl('pavti', sale?.shareToken);
   const lines = [
     `*नमस्कार ${customerName} जी,*`,
     '',
@@ -48,7 +54,9 @@ export function buildMarathiBillMessage(sale, shopSettings, { pdfIncluded = fals
     lines.push('पेमेंट स्थिती: *पूर्ण रक्कम जमा झाली आहे.*');
   }
 
-  if (pdfIncluded) {
+  if (publicBillUrl) {
+    lines.push('', '*आपली PDF बिल पावती पाहण्यासाठी व डाउनलोड करण्यासाठी खालील लिंकवर क्लिक करा:*', publicBillUrl);
+  } else if (pdfIncluded) {
     lines.push('', 'आपली सविस्तर बिल पावती या मेसेजसोबत *PDF स्वरूपात* जोडली आहे.');
   }
 
@@ -106,6 +114,7 @@ export function buildCustomerReminderUrl(customer, shopSettings) {
 
 export function buildMarathiQuotationMessage(quotation, shopSettings, { pdfIncluded = false } = {}) {
   const shop = resolveShopInfo(shopSettings);
+  const publicQtnUrl = buildPublicDocUrl('qtn', quotation?.shareToken);
   const lines = [
     `*नमस्कार ${quotation.customerName || 'ग्राहक'} जी,*`,
     '',
@@ -117,7 +126,9 @@ export function buildMarathiQuotationMessage(quotation, shopSettings, { pdfInclu
     `*एकूण अंदाजे रक्कम: ${formatCurrency(quotation.totalAmount)}*`,
   ];
 
-  if (pdfIncluded) {
+  if (publicQtnUrl) {
+    lines.push('', '*आपले PDF कोटेशन पाहण्यासाठी व डाउनलोड करण्यासाठी खालील लिंकवर क्लिक करा:*', publicQtnUrl);
+  } else if (pdfIncluded) {
     lines.push('', 'आपले सविस्तर कोटेशन या मेसेजसोबत *PDF स्वरूपात* जोडले आहे.');
   }
 
