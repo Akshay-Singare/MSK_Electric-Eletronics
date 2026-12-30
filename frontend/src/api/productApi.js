@@ -1,6 +1,7 @@
 import { apiRequest } from './httpClient';
 
 export const productApi = {
+  getPublic: (limit = 8) => apiRequest(`/public/products?limit=${limit}`),
   getAll: (query = '', categoryId = '', stockStatus = '') => {
     const params = new URLSearchParams();
     if (query) params.set('query', query);

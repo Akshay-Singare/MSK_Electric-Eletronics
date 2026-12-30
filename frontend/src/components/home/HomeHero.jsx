@@ -1,5 +1,6 @@
 import shopLogo from '../../assets/msk-logo.jpg';
-import { WhatsAppIcon } from '../Icons';
+import { SHOP_MAPS_URL } from '../../constants/appConstants';
+import { MapPinIcon, WhatsAppIcon } from '../Icons';
 
 export default function HomeHero({
   shopNameEn,
@@ -43,8 +44,17 @@ export default function HomeHero({
         <div className="home-hero-logo-card">
           <img src={shopLogo} alt={shopNameEn} className="home-hero-logo" />
           <div className="home-hero-address">
-            <div>{address}</div>
-            <div style={{ color: '#f5c542', fontWeight: 700, marginTop: 4 }}>{phoneText}</div>
+            <a
+              href={SHOP_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-map-link"
+              title="Open shop location in Google Maps"
+            >
+              <MapPinIcon size={15} />
+              <span>{address}</span>
+            </a>
+            <div style={{ color: '#f5c542', fontWeight: 700, marginTop: 6 }}>{phoneText}</div>
           </div>
         </div>
       </div>

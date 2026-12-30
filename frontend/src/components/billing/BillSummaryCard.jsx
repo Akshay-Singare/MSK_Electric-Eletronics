@@ -41,6 +41,7 @@ export default function BillSummaryCard({
           <label className="form-label">Paid Amount (जमा रक्कम ₹)</label>
           <input
             type="number"
+            inputMode="decimal"
             step="0.01"
             className={`form-input ${errors.paidAmount ? 'input-invalid' : ''}`}
             value={paidInputValue}

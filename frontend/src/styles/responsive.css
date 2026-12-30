@@ -16,6 +16,14 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Native-like press feedback */
+.btn:active:not(:disabled),
+.bottom-nav-btn:active,
+.product-picker-row:active,
+.tab-btn:active {
+  transform: scale(0.97);
+}
+
 /* Use dynamic viewport height for collapsing mobile browser address bars */
 .app-shell,
 .home-page,
@@ -44,6 +52,12 @@ textarea {
 
 .home-footer {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Hide mobile-only controls on desktop */
+.mobile-bottom-nav,
+.cart-mobile-list {
+  display: none;
 }
 
 .table-wrap,
@@ -96,7 +110,7 @@ textarea {
 
   .sidebar {
     transform: translateX(-100%);
-    width: min(290px, 84vw);
+    width: min(295px, 84vw);
   }
 
   .sidebar.open {
@@ -118,16 +132,129 @@ textarea {
 
   .mobile-brand-btn strong {
     font-size: 14px;
-    max-width: 155px;
+    max-width: 165px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  /* Leave clear space for fixed bottom navigation bar */
   .main-content {
     padding: 14px calc(12px + env(safe-area-inset-right))
-      calc(28px + env(safe-area-inset-bottom))
+      calc(86px + env(safe-area-inset-bottom))
       calc(12px + env(safe-area-inset-left));
+  }
+
+  /* Fixed Thumb-Friendly Mobile Bottom Navigation */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding: 6px calc(6px + env(safe-area-inset-right))
+      calc(6px + env(safe-area-inset-bottom))
+      calc(6px + env(safe-area-inset-left));
+  }
+
+  .bottom-nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 48px;
+    transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+
+  .bottom-nav-btn.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .bottom-nav-btn.primary {
+    color: #ffffff;
+    background: var(--primary);
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+    margin: -6px 3px 0;
+    min-height: 52px;
+    border-radius: 14px;
+  }
+
+  .bottom-nav-btn.primary.active {
+    background: var(--primary-hover);
+    color: #ffffff;
+  }
+
+  .bottom-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .bottom-nav-label {
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Mobile card layout for New Bill Cart Items */
+  .cart-desktop-table {
+    display: none;
+  }
+
+  .cart-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .cart-mobile-item {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cart-mobile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .cart-mobile-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cart-mobile-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed var(--border-strong);
+    padding-top: 8px;
   }
 
   .page-header {
@@ -241,21 +368,25 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  /* Better touch targets on phones */
+  /* Larger, easier tap targets on phones */
   .btn {
-    min-height: 38px;
+    min-height: 40px;
   }
 
   .btn-sm {
-    min-height: 34px;
-    padding: 6px 10px;
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+
+  .btn-lg {
+    min-height: 48px;
   }
 
   .nav-item {
-    padding: 12px;
+    padding: 12px 14px;
   }
 
-  /* Mobile modal sizing with dynamic viewport & safe areas */
+  /* Mobile modal sheet with dynamic viewport & safe areas */
   .modal-backdrop {
     padding: 8px;
     align-items: flex-end;
@@ -265,7 +396,7 @@ textarea {
   .modal-panel.wide {
     max-width: 100%;
     max-height: 92dvh;
-    border-radius: 16px 16px 12px 12px;
+    border-radius: 18px 18px 12px 12px;
   }
 
   .modal-header {
@@ -284,11 +415,11 @@ textarea {
     flex: 1 1 auto;
   }
 
-  /* Toast positioned safely above iPhone home indicator */
+  /* Toast sits cleanly above the fixed bottom nav bar */
   .toast-container {
     left: 12px;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
   .toast {
@@ -305,7 +436,11 @@ textarea {
     max-width: 100%;
   }
 
-  /* Tables stay smoothly scrollable inside cards */
+  /* Smooth scrollable tables on narrow screens */
+  .table-wrap {
+    position: relative;
+  }
+
   .data-table th,
   .data-table td {
     padding: 10px 11px;
@@ -356,6 +491,6 @@ textarea {
   }
 
   .mobile-brand-btn strong {
-    max-width: 118px;
+    max-width: 125px;
   }
 }

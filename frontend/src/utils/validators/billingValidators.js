@@ -76,3 +76,10 @@ export function validatePaymentForm(amount, maxPending) {
   }
   return errors;
 }
+
+export function validateDateRange(fromDate, toDate) {
+  if (fromDate && toDate && fromDate > toDate) {
+    return 'From date cannot be greater than To date (सुरुवातीची तारीख शेवटच्या तारखेपेक्षा मोठी असू शकत नाही).';
+  }
+  return '';
+}

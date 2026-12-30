@@ -1,5 +1,5 @@
 export { validateAdminProfileForm, validateChangePasswordForm, validateLoginForm } from './authValidators';
-export { validateBillForm, validatePaymentForm } from './billingValidators';
+export { validateBillForm, validateDateRange, validatePaymentForm } from './billingValidators';
 export { validateCategoryForm } from './categoryValidators';
 export { validateCustomerForm } from './customerValidators';
 export { validateDistributorForm, validateDistributorPaymentForm } from './distributorValidators';

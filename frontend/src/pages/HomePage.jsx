@@ -31,10 +31,10 @@ export default function HomePage({ shopSettings, isLoggedIn, onOpenLogin }) {
   useEffect(() => {
     let active = true;
     productApi
-      .getAll('')
+      .getPublic(8)
       .then((list) => {
         if (active && Array.isArray(list)) {
-          setProducts(list.slice(0, 8));
+          setProducts(list);
         }
       })
       .catch(() => {

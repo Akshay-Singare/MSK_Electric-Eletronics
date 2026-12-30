@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { authApi } from '../../api/authApi';
+import { setAuthToken } from '../../api/httpClient';
 import { validateChangePasswordForm } from '../../utils/validators';
 import FieldError from '../FieldError';
 
@@ -29,10 +30,13 @@ export default function ChangePasswordCard({ notify }) {
 
     setSaving(true);
     try {
-      await authApi.changePassword(form);
+      const res = await authApi.changePassword(form);
+      if (res?.token) {
+        setAuthToken(res.token);
+      }
       setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setErrors({});
-      notify('Password updated securely with BCrypt!', 'success');
+      notify('Password updated securely! Other active sessions were signed out.', 'success');
     } catch (err) {
       notify(err.message, 'error');
     } finally {

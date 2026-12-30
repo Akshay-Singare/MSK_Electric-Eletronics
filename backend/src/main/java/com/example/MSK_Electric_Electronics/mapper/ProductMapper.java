@@ -1,10 +1,13 @@
 package com.example.MSK_Electric_Electronics.mapper;
 
 import com.example.MSK_Electric_Electronics.dto.ProductDto;
+import com.example.MSK_Electric_Electronics.dto.PublicProductDto;
 import com.example.MSK_Electric_Electronics.dto.StockTransactionResponse;
 import com.example.MSK_Electric_Electronics.entity.Product;
 import com.example.MSK_Electric_Electronics.entity.StockTransaction;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 @Component
 public class ProductMapper {
@@ -32,6 +35,20 @@ public class ProductMapper {
                 lowStock,
                 p.getCreatedAt(),
                 p.getUpdatedAt()
+        );
+    }
+
+    public PublicProductDto toPublicDto(Product p) {
+        String categoryName = p.getCategory() != null ? p.getCategory().getName() : null;
+        boolean available = p.getStockQty() != null && p.getStockQty().compareTo(BigDecimal.ZERO) > 0;
+        return new PublicProductDto(
+                p.getId(),
+                p.getName(),
+                categoryName,
+                p.getBrand(),
+                p.getUnit(),
+                p.getSellingPrice(),
+                available
         );
     }
 

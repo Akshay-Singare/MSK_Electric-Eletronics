@@ -2,18 +2,22 @@ package com.example.MSK_Electric_Electronics.service;
 
 import com.example.MSK_Electric_Electronics.dto.AdminProfileDto;
 import com.example.MSK_Electric_Electronics.dto.ChangePasswordRequest;
+import com.example.MSK_Electric_Electronics.dto.ChangePasswordResponse;
 import com.example.MSK_Electric_Electronics.dto.LoginRequest;
 import com.example.MSK_Electric_Electronics.dto.LoginResponse;
 import com.example.MSK_Electric_Electronics.dto.UpdateAdminProfileRequest;
 import com.example.MSK_Electric_Electronics.dto.UpdateAdminProfileResponse;
 import com.example.MSK_Electric_Electronics.entity.AdminUser;
 import com.example.MSK_Electric_Electronics.exception.BadRequestException;
+import com.example.MSK_Electric_Electronics.exception.TooManyRequestsException;
 import com.example.MSK_Electric_Electronics.exception.UnauthorizedException;
 import com.example.MSK_Electric_Electronics.mapper.AdminUserMapper;
 import com.example.MSK_Electric_Electronics.repository.AdminUserRepository;
 import com.example.MSK_Electric_Electronics.security.JwtService;
+import com.example.MSK_Electric_Electronics.security.LoginRateLimiter;
 import com.example.MSK_Electric_Electronics.util.StringUtils;
 import com.example.MSK_Electric_Electronics.validator.AuthValidator;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,10 +35,11 @@ public class AuthService {
     private final AdminUserMapper adminUserMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginRateLimiter loginRateLimiter;
     private final AuthValidator authValidator;
 
     @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
         String username = request != null ? StringUtils.trimToNull(request.username()) : null;
         String rawPassword = request != null ? request.password() : null;
 
@@ -42,13 +47,22 @@ public class AuthService {
             throw new UnauthorizedException("Username and password are required");
         }
 
-        AdminUser user = adminUserRepository.findByUsernameAndActiveTrue(username)
-                .orElseThrow(() -> new UnauthorizedException(INVALID_CREDENTIALS_MSG));
+        String rateLimitKey = loginRateLimiter.buildKey(httpRequest, username);
+        if (loginRateLimiter.isBlocked(rateLimitKey)) {
+            throw new TooManyRequestsException(
+                    "Too many failed login attempts. Please wait 15 minutes and try again."
+            );
+        }
 
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+        AdminUser user = adminUserRepository.findByUsernameAndActiveTrue(username)
+                .orElse(null);
+
+        if (user == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
+            loginRateLimiter.recordFailure(rateLimitKey);
             throw new UnauthorizedException(INVALID_CREDENTIALS_MSG);
         }
 
+        loginRateLimiter.reset(rateLimitKey);
         return new LoginResponse(jwtService.generateToken(user), user.getUsername(), user.getRole());
     }
 
@@ -85,7 +99,7 @@ public class AuthService {
     }
 
     @Transactional
-    public void changePassword(Authentication authentication, ChangePasswordRequest request) {
+    public ChangePasswordResponse changePassword(Authentication authentication, ChangePasswordRequest request) {
         AdminUser user = requireActiveAdmin(authentication);
         authValidator.validatePasswordChange(request);
 
@@ -93,8 +107,12 @@ public class AuthService {
             throw new BadRequestException("Current password is incorrect (सध्याचा पासवर्ड चुकीचा आहे)");
         }
 
+        int currentVersion = user.getTokenVersion() != null ? user.getTokenVersion() : 0;
         user.setPassword(passwordEncoder.encode(request.newPassword()));
-        adminUserRepository.save(user);
+        user.setTokenVersion(currentVersion + 1);
+        AdminUser saved = adminUserRepository.save(user);
+
+        return new ChangePasswordResponse(jwtService.generateToken(saved));
     }
 
     private AdminUser requireActiveAdmin(Authentication authentication) {

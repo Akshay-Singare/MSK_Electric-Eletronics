@@ -16,6 +16,10 @@ import java.util.Date;
 @Service
 public class JwtService {
 
+    public static final String CLAIM_ROLE = "role";
+    public static final String CLAIM_TOKEN_VERSION = "tv";
+    private static final int MIN_KEY_BYTES = 32;
+
     private final SecretKey signingKey;
     private final long expirationMs;
 
@@ -30,10 +34,12 @@ public class JwtService {
     public String generateToken(AdminUser user) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
+        int tokenVersion = user.getTokenVersion() != null ? user.getTokenVersion() : 0;
 
         return Jwts.builder()
                 .subject(user.getUsername())
-                .claim("role", user.getRole())
+                .claim(CLAIM_ROLE, user.getRole())
+                .claim(CLAIM_TOKEN_VERSION, tokenVersion)
                 .issuedAt(now)
                 .expiration(expiry)
                 .signWith(signingKey)
@@ -58,12 +64,18 @@ public class JwtService {
     }
 
     private SecretKey buildKey(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET environment variable must be configured.");
+        }
         byte[] keyBytes;
         try {
             byte[] decoded = Decoders.BASE64.decode(secret);
-            keyBytes = decoded.length >= 32 ? decoded : secret.getBytes(StandardCharsets.UTF_8);
+            keyBytes = decoded.length >= MIN_KEY_BYTES ? decoded : secret.getBytes(StandardCharsets.UTF_8);
         } catch (IllegalArgumentException ex) {
             keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        }
+        if (keyBytes.length < MIN_KEY_BYTES) {
+            throw new IllegalStateException("JWT_SECRET must be at least 32 bytes (256 bits) long.");
         }
         return Keys.hmacShaKeyFor(keyBytes);
     }

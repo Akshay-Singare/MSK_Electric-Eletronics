@@ -29,9 +29,9 @@ export default function HomeProductsSection({ products }) {
               </div>
               <div style={{ marginTop: 4 }}>
                 <span
-                  className={`badge ${Number(p.stockQty) > 0 ? 'badge-success' : 'badge-warning'}`}
+                  className={`badge ${p.available ? 'badge-success' : 'badge-warning'}`}
                 >
-                  {Number(p.stockQty) > 0 ? 'Available' : 'Ask Availability'}
+                  {p.available ? 'Available' : 'Ask Availability'}
                 </span>
               </div>
             </div>

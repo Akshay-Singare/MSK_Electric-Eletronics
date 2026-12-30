@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import shopLogo from '../assets/msk-logo.jpg';
+import MobileBottomNav from './MobileBottomNav';
 import {
   BarChartIcon,
   BoxIcon,
@@ -116,6 +117,12 @@ export default function Layout({ activePage, onNavigate, onLogout, shopSettings,
 
         <main className="main-content">{children}</main>
       </div>
+
+      <MobileBottomNav
+        activePage={activePage}
+        onNavigate={handleSelect}
+        onOpenMore={() => setSidebarOpen(true)}
+      />
     </div>
   );
 }

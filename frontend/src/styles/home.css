@@ -324,6 +324,27 @@
   background: rgba(245, 197, 66, 0.24);
 }
 
+.home-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e2e8f0;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(245, 197, 66, 0.55);
+  padding-bottom: 2px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-map-link:hover {
+  color: #fde68a;
+  border-bottom-color: #fde68a;
+}
+
+.home-map-link svg {
+  color: #f5c542;
+  flex-shrink: 0;
+}
+
 .home-footer {
   margin-top: auto;
   background: #070a12;

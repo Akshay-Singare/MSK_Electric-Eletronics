@@ -5,6 +5,7 @@ import BillsTable from '../components/billing/BillsTable';
 import RecordPaymentModal from '../components/billing/RecordPaymentModal';
 import PaginationBar from '../components/common/PaginationBar';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
+import { validateDateRange } from '../utils/validators';
 
 const EMPTY_FILTERS = {
   query: '',
@@ -29,6 +30,7 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
   const [refreshTick, setRefreshTick] = useState(0);
   const [paymentSale, setPaymentSale] = useState(null);
   const [savingPayment, setSavingPayment] = useState(false);
+  const [dateError, setDateError] = useState('');
   const [appliedFilters, setAppliedFilters] = useState({
     ...EMPTY_FILTERS,
     query: initialQuery.trim(),
@@ -52,12 +54,25 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
     };
   }, [appliedFilters, pageIndex, pageSize, refreshTick, notify]);
 
+  const handleFromDateChange = (val) => {
+    setFromDate(val);
+    setDateError(validateDateRange(val, toDate));
+  };
+
+  const handleToDateChange = (val) => {
+    setToDate(val);
+    setDateError(validateDateRange(fromDate, val));
+  };
+
   const handleApplyFilters = (e) => {
     e.preventDefault();
-    if (fromDate && toDate && fromDate > toDate) {
-      notify('From date cannot be after To date', 'error');
+    const err = validateDateRange(fromDate, toDate);
+    if (err) {
+      setDateError(err);
+      notify(err, 'error');
       return;
     }
+    setDateError('');
     setLoading(true);
     setPageIndex(0);
     setAppliedFilters({ query: query.trim(), paymentMode, fromDate, toDate, pendingOnly });
@@ -69,6 +84,7 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
     setFromDate('');
     setToDate('');
     setPendingOnly(false);
+    setDateError('');
     setLoading(true);
     setPageIndex(0);
     setAppliedFilters({ ...EMPTY_FILTERS });
@@ -114,6 +130,7 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
             fromDate={fromDate}
             toDate={toDate}
             pendingOnly={pendingOnly}
+            dateError={dateError}
             hasActiveFilters={hasActiveFilters}
             onQueryChange={setQuery}
             onPaymentModeChange={(mode) => {
@@ -122,8 +139,8 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
               setPageIndex(0);
               setAppliedFilters((prev) => ({ ...prev, paymentMode: mode }));
             }}
-            onFromDateChange={setFromDate}
-            onToDateChange={setToDate}
+            onFromDateChange={handleFromDateChange}
+            onToDateChange={handleToDateChange}
             onPendingOnlyChange={(checked) => {
               setPendingOnly(checked);
               setLoading(true);

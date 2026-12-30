@@ -4,6 +4,7 @@ import com.example.MSK_Electric_Electronics.dto.DistributorPaymentRequest;
 import com.example.MSK_Electric_Electronics.dto.PageResponse;
 import com.example.MSK_Electric_Electronics.dto.ProductDto;
 import com.example.MSK_Electric_Electronics.dto.ProductRequest;
+import com.example.MSK_Electric_Electronics.dto.PublicProductDto;
 import com.example.MSK_Electric_Electronics.dto.RestockRequest;
 import com.example.MSK_Electric_Electronics.dto.StockTransactionResponse;
 import com.example.MSK_Electric_Electronics.entity.Category;
@@ -39,6 +40,15 @@ public class ProductService {
     private final DistributorService distributorService;
     private final ProductMapper productMapper;
     private final ProductValidator productValidator;
+
+    @Transactional(readOnly = true)
+    public List<PublicProductDto> getPublicProducts(int limit) {
+        int safeLimit = Math.max(1, Math.min(limit <= 0 ? 8 : limit, 24));
+        return productRepository.searchActiveLimited(null, null, PageRequest.of(0, safeLimit))
+                .stream()
+                .map(productMapper::toPublicDto)
+                .toList();
+    }
 
     @Transactional(readOnly = true)
     public List<ProductDto> getAllProducts(String query, Long categoryId, String stockStatus) {

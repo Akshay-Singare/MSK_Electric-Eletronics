@@ -135,7 +135,10 @@ export default function CustomerSelectCard({
         )}
 
         {mode === 'existing' && selectedCustomerId && (
-          <div className="alert alert-info" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            className="alert alert-info"
+            style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}
+          >
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{customerName}</div>
               <div style={{ fontSize: 12 }}>
@@ -174,6 +177,7 @@ export default function CustomerSelectCard({
               <label className="form-label">WhatsApp Mobile (मोबाईल क्र.) *</label>
               <input
                 type="tel"
+                inputMode="numeric"
                 maxLength={12}
                 className={`form-input ${errors.customerMobile ? 'input-invalid' : ''}`}
                 placeholder="10-digit mobile number"

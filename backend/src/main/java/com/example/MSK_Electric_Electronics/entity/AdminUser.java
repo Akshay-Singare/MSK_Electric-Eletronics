@@ -44,6 +44,10 @@ public class AdminUser {
     @Column(nullable = false)
     private Boolean active = true;
 
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "integer not null default 0")
+    private Integer tokenVersion = 0;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -57,6 +61,9 @@ public class AdminUser {
         }
         if (this.active == null) {
             this.active = true;
+        }
+        if (this.tokenVersion == null) {
+            this.tokenVersion = 0;
         }
     }
 }

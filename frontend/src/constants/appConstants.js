@@ -8,6 +8,8 @@ export const PAYMENT_MODES = [
   { value: 'CREDIT', label: 'Credit / Udhar (उधार)' },
 ];
 
+export const SHOP_MAPS_URL = 'https://maps.app.goo.gl/kgGz2SiVSX78GJm8A';
+
 export const DEFAULT_SHOP_SETTINGS = {
   shopName: 'MSK Electric & Electronics',
   shopNameMarathi: 'एम.एस.के. इलेक्ट्रिक अँड इलेक्ट्रॉनिक्स',
