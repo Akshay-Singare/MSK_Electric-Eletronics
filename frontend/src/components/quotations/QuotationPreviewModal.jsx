@@ -3,7 +3,6 @@ import { usePdfWhatsAppShare } from '../../hooks/usePdfWhatsAppShare';
 import { formatCurrency, formatDateTime, formatQty } from '../../utils/formatters';
 import { resolveShopInfo } from '../../utils/shopUtils';
 import { buildQuotationWhatsAppShare } from '../../utils/whatsappDocumentShare';
-import WhatsAppReadyBanner from '../common/WhatsAppReadyBanner';
 import { DownloadIcon, PrintIcon, WhatsAppIcon } from '../Icons';
 import Modal from '../Modal';
 
@@ -16,33 +15,22 @@ export default function QuotationPreviewModal({
   notify,
 }) {
   const share = buildQuotationWhatsAppShare(quotation, shopSettings);
-
-  const {
-    busy,
-    shareState,
-    resetShareState,
-    handleDownloadPdf,
-    handleSendWhatsAppWithPdf,
-  } = usePdfWhatsAppShare(share, notify);
+  const { downloadingPdf, handleDownloadPdf } = usePdfWhatsAppShare(share, notify);
 
   if (!open || !quotation) return null;
 
   const shop = resolveShopInfo(shopSettings);
   const customCount = (quotation.items || []).filter((i) => i.customItem).length;
-  const handleClose = () => {
-    resetShareState();
-    onClose();
-  };
 
   return (
     <Modal
       open={open}
-      onClose={handleClose}
+      onClose={onClose}
       wide
       title={`कोटेशन / अंदाजपत्रक — ${quotation.quotationNumber}`}
       footer={
         <>
-          <button type="button" className="btn btn-secondary" onClick={handleClose}>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
             Close
           </button>
           {quotation.status !== 'CONVERTED' && (
@@ -61,42 +49,25 @@ export default function QuotationPreviewModal({
           <button
             type="button"
             className="btn btn-primary"
-            disabled={Boolean(busy)}
+            disabled={downloadingPdf}
             onClick={handleDownloadPdf}
           >
             <DownloadIcon size={16} />
-            {busy === 'pdf' ? 'PDF तयार होत आहे...' : 'Download PDF'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-whatsapp"
-            disabled={Boolean(busy)}
-            onClick={handleSendWhatsAppWithPdf}
-          >
-            <WhatsAppIcon size={16} />
-            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF (WhatsApp)'}
+            {downloadingPdf ? 'PDF तयार होत आहे...' : 'Download PDF'}
           </button>
           <a
-            href={share.directWhatsappUrl}
+            href={share.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-secondary"
-            title={`Open WhatsApp chat with ${quotation.customerMobile}`}
+            className="btn btn-whatsapp"
+            title={`Open WhatsApp chat with ${quotation.customerMobile} (with PDF link)`}
           >
-            <WhatsAppIcon size={15} />
-            Message Only
+            <WhatsAppIcon size={16} />
+            Send PDF Link (WhatsApp)
           </a>
         </>
       }
     >
-      <WhatsAppReadyBanner
-        shareState={shareState}
-        title={share.title}
-        text={share.message}
-        onDismiss={resetShareState}
-        notify={notify}
-      />
-
       <div className="receipt-paper">
         <div className="receipt-header" style={{ borderBottomColor: '#d97706' }}>
           <img src={shopLogo} alt="MSK Electric & Electronics" className="receipt-logo" />

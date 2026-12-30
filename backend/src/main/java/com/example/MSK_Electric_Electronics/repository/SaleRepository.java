@@ -19,6 +19,9 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
 
     Optional<Sale> findByShareToken(String shareToken);
 
+    @Query("SELECT s FROM Sale s WHERE s.shareToken IS NULL OR TRIM(s.shareToken) = ''")
+    List<Sale> findMissingShareTokens();
+
     List<Sale> findTop8ByOrderBySaleDateDescIdDesc();
 
     List<Sale> findByCustomerIdOrderBySaleDateDescIdDesc(Long customerId);

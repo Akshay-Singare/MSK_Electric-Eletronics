@@ -5,7 +5,7 @@ import WhatsAppPdfButton from '../common/WhatsAppPdfButton';
 import { WhatsAppIcon } from '../Icons';
 import { PaymentStatusBadge } from '../StatusBadge';
 
-export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBill, notify, onNeedsTap }) {
+export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBill }) {
   return (
     <div className="table-wrap">
       <table className="data-table">
@@ -87,9 +87,7 @@ export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBi
                   </button>
                   <WhatsAppPdfButton
                     share={buildBillWhatsAppShare(sale, shopSettings)}
-                    notify={notify}
-                    onNeedsTap={onNeedsTap}
-                    buttonTitle="Send bill PDF on WhatsApp"
+                    buttonTitle="Send bill PDF link on WhatsApp"
                   />
                 </div>
               </td>

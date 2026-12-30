@@ -1,86 +1,25 @@
 import { useState } from 'react';
-import {
-  closePreparedWindow,
-  prepareDesktopWhatsAppWindow,
-  sharePdfViaWhatsApp,
-} from '../utils/shareWhatsAppPdf';
-import { getDesktopWhatsAppToast } from '../utils/whatsappDocumentShare';
 
 /**
- * Shared hook for downloading PDF documents and sending the PDF + Marathi message
- * via WhatsApp across mobile and desktop (with automatic PDF-only fallback on mobile).
+ * Shared hook for downloading bill/quotation PDFs from preview modals.
  */
-export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
-  const [busy, setBusy] = useState(null);
-  const [shareState, setShareState] = useState(null);
-
-  const resetShareState = () => {
-    setShareState(null);
-    onNeedsTap?.(null);
-  };
+export function usePdfWhatsAppShare(share, notify) {
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const handleDownloadPdf = async () => {
-    setBusy('pdf');
+    setDownloadingPdf(true);
     try {
       const { fileName } = await share.downloadPdf();
       notify?.(`${share.pdfSuccessPrefix}: ${fileName}`, 'success');
     } catch (err) {
       notify?.(`PDF तयार करताना त्रुटी: ${err.message}`, 'error');
     } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleSendWhatsAppWithPdf = async () => {
-    setBusy('whatsapp');
-    const preparedWindow = prepareDesktopWhatsAppWindow();
-    try {
-      const result = await sharePdfViaWhatsApp({
-        buildPdfFile: share.createPdfFile,
-        whatsappUrl: share.whatsappUrl,
-        customerMobile: share.customerMobile,
-        preparedWindow,
-      });
-
-      if (result.status === 'shared' || result.status === 'cancelled') {
-        setShareState(null);
-        onNeedsTap?.(null);
-      } else if (result.status === 'opened') {
-        setShareState(null);
-        onNeedsTap?.(null);
-        notify?.(getDesktopWhatsAppToast(result.fileName), 'info');
-      } else {
-        setShareState(result);
-        onNeedsTap?.({ shareState: result, title: share.title, text: share.message });
-        if (result.supportsFileShare) {
-          notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF पाठवा.', 'success');
-        } else if (result.reason === 'insecure_context') {
-          notify?.(
-            'थेट PDF शेअरसाठी HTTPS (Vercel) लिंक वापरा.',
-            'info'
-          );
-        } else {
-          notify?.(
-            'थेट PDF शेअर या ब्राउझरमध्ये उपलब्ध नाही. खालील बटणाने PDF डाउनलोड करून पाठवा.',
-            'info'
-          );
-        }
-      }
-    } catch (err) {
-      closePreparedWindow(preparedWindow);
-      if (err?.name !== 'AbortError') {
-        notify?.(`WhatsApp / PDF उघडताना त्रुटी: ${err.message}`, 'error');
-      }
-    } finally {
-      setBusy(null);
+      setDownloadingPdf(false);
     }
   };
 
   return {
-    busy,
-    shareState,
-    resetShareState,
+    downloadingPdf,
     handleDownloadPdf,
-    handleSendWhatsAppWithPdf,
   };
 }

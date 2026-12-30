@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
 import { dashboardApi } from '../api/dashboardApi';
-import WhatsAppPdfButton from '../components/common/WhatsAppPdfButton';
-import WhatsAppReadyBanner from '../components/common/WhatsAppReadyBanner';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
 import { PlusCircleIcon } from '../components/Icons';
 import { PaymentStatusBadge, StockStatusBadge } from '../components/StatusBadge';
 import { formatCurrency, formatDateTime, formatQty } from '../utils/formatters';
 import { resolveShopInfo } from '../utils/shopUtils';
-import { buildBillWhatsAppShare } from '../utils/whatsappDocumentShare';
 
-export default function DashboardPage({ onNavigate, onViewBill, shopSettings, notify }) {
+export default function DashboardPage({ onNavigate, shopSettings, notify }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [pendingShare, setPendingShare] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -103,17 +99,6 @@ export default function DashboardPage({ onNavigate, onViewBill, shopSettings, no
                   View All
                 </button>
               </div>
-              {pendingShare && (
-                <div style={{ padding: '12px 16px 0' }}>
-                  <WhatsAppReadyBanner
-                    shareState={pendingShare.shareState}
-                    title={pendingShare.title}
-                    text={pendingShare.text}
-                    onDismiss={() => setPendingShare(null)}
-                    notify={notify}
-                  />
-                </div>
-              )}
               {data.recentSales.length === 0 ? (
                 <EmptyState
                   title="No bills yet"
@@ -133,7 +118,6 @@ export default function DashboardPage({ onNavigate, onViewBill, shopSettings, no
                         <th>Customer</th>
                         <th className="text-right">Total</th>
                         <th>Status</th>
-                        <th className="text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -157,23 +141,6 @@ export default function DashboardPage({ onNavigate, onViewBill, shopSettings, no
                           </td>
                           <td>
                             <PaymentStatusBadge status={sale.paymentStatus} />
-                          </td>
-                          <td className="text-right">
-                            <div className="row-actions">
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-secondary"
-                                onClick={() => onViewBill(sale)}
-                              >
-                                Pavti
-                              </button>
-                              <WhatsAppPdfButton
-                                share={buildBillWhatsAppShare(sale, shopSettings)}
-                                notify={notify}
-                                onNeedsTap={setPendingShare}
-                                buttonTitle="Send bill PDF on WhatsApp"
-                              />
-                            </div>
                           </td>
                         </tr>
                       ))}

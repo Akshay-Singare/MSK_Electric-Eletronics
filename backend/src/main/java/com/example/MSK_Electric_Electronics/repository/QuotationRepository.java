@@ -16,6 +16,9 @@ public interface QuotationRepository extends JpaRepository<Quotation, Long> {
 
     Optional<Quotation> findByShareToken(String shareToken);
 
+    @Query("SELECT q FROM Quotation q WHERE q.shareToken IS NULL OR TRIM(q.shareToken) = ''")
+    List<Quotation> findMissingShareTokens();
+
     @Query("""
             SELECT q FROM Quotation q
             WHERE LOWER(q.quotationNumber) LIKE LOWER(CONCAT('%', :query, '%'))

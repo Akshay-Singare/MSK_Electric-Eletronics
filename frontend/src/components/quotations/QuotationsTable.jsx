@@ -10,8 +10,6 @@ export default function QuotationsTable({
   onPreview,
   onEdit,
   onDelete,
-  notify,
-  onNeedsTap,
 }) {
   return (
     <div className="table-wrap">
@@ -73,9 +71,7 @@ export default function QuotationsTable({
                   </button>
                   <WhatsAppPdfButton
                     share={buildQuotationWhatsAppShare(q, shopSettings)}
-                    notify={notify}
-                    onNeedsTap={onNeedsTap}
-                    buttonTitle="Send quotation PDF on WhatsApp"
+                    buttonTitle="Send quotation PDF link on WhatsApp"
                   />
                   {q.status !== 'CONVERTED' && (
                     <button

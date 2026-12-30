@@ -173,7 +173,6 @@ export default function App() {
         {activePage === 'dashboard' && (
           <DashboardPage
             onNavigate={setActivePage}
-            onViewBill={setActiveBill}
             shopSettings={shopSettings}
             notify={notify}
           />

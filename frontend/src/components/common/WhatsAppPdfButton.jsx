@@ -1,48 +1,26 @@
-import { usePdfWhatsAppShare } from '../../hooks/usePdfWhatsAppShare';
 import { WhatsAppIcon } from '../Icons';
 
 /**
- * Reusable icon button powered by `usePdfWhatsAppShare` and `whatsappDocumentShare`.
- * Shares the actual PDF file on mobile (and downloads + opens WhatsApp chat on desktop).
+ * Reusable direct WhatsApp link button that opens the customer's exact chat
+ * with the Marathi message and clickable public PDF view/download link.
+ * Works identically on Desktop, Android, and iPhone with no popup blocking.
  */
 export default function WhatsAppPdfButton({
   share,
-  notify,
-  onNeedsTap,
   className = 'btn btn-sm btn-whatsapp btn-icon',
-  buttonTitle = 'Send PDF on WhatsApp',
+  buttonTitle = 'Send PDF link + message on WhatsApp',
   size = 14,
 }) {
-  const { busy, handleSendWhatsAppWithPdf } = usePdfWhatsAppShare(share, notify, {
-    onNeedsTap,
-  });
-  const isBusy = busy === 'whatsapp';
-
   return (
-    <button
-      type="button"
+    <a
+      href={share.whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
       className={className}
-      disabled={isBusy}
-      aria-busy={isBusy}
-      title={isBusy ? 'PDF तयार होत आहे...' : buttonTitle}
+      title={buttonTitle}
       aria-label={buttonTitle}
-      onClick={handleSendWhatsAppWithPdf}
     >
-      {isBusy ? (
-        <span
-          style={{
-            width: size,
-            height: size,
-            border: '2px solid rgba(255,255,255,0.45)',
-            borderTopColor: '#ffffff',
-            borderRadius: '50%',
-            display: 'inline-block',
-            animation: 'spin 0.7s linear infinite',
-          }}
-        />
-      ) : (
-        <WhatsAppIcon size={size} />
-      )}
-    </button>
+      <WhatsAppIcon size={size} />
+    </a>
   );
 }

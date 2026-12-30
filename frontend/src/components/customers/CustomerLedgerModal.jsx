@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { formatCurrency, formatDateTime, getPaymentModeLabel } from '../../utils/formatters';
 import { buildBillWhatsAppShare } from '../../utils/whatsappDocumentShare';
 import WhatsAppPdfButton from '../common/WhatsAppPdfButton';
-import WhatsAppReadyBanner from '../common/WhatsAppReadyBanner';
 import { EmptyState, LoadingSpinner } from '../Feedback';
 import Modal from '../Modal';
 import { PaymentStatusBadge } from '../StatusBadge';
@@ -14,10 +12,7 @@ export default function CustomerLedgerModal({
   shopSettings,
   onClose,
   onViewBill,
-  notify,
 }) {
-  const [pendingShare, setPendingShare] = useState(null);
-
   if (!customer) return null;
 
   return (
@@ -60,16 +55,6 @@ export default function CustomerLedgerModal({
           </div>
         </div>
       </div>
-
-      {pendingShare && (
-        <WhatsAppReadyBanner
-          shareState={pendingShare.shareState}
-          title={pendingShare.title}
-          text={pendingShare.text}
-          onDismiss={() => setPendingShare(null)}
-          notify={notify}
-        />
-      )}
 
       {loading ? (
         <LoadingSpinner label="Loading purchase history..." />
@@ -124,9 +109,7 @@ export default function CustomerLedgerModal({
                       </button>
                       <WhatsAppPdfButton
                         share={buildBillWhatsAppShare(sale, shopSettings)}
-                        notify={notify}
-                        onNeedsTap={setPendingShare}
-                        buttonTitle="Send bill PDF on WhatsApp"
+                        buttonTitle="Send bill PDF link on WhatsApp"
                       />
                     </div>
                   </td>
