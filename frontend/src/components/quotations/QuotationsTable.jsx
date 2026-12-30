@@ -75,7 +75,7 @@ export default function QuotationsTable({
                     share={buildQuotationWhatsAppShare(q, shopSettings)}
                     notify={notify}
                     onNeedsTap={onNeedsTap}
-                    buttonTitle="Send PDF + Marathi quotation on WhatsApp"
+                    buttonTitle="Send quotation PDF on WhatsApp"
                   />
                   {q.status !== 'CONVERTED' && (
                     <button

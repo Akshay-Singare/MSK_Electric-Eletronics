@@ -74,7 +74,7 @@ export default function QuotationPreviewModal({
             onClick={handleSendWhatsAppWithPdf}
           >
             <WhatsAppIcon size={16} />
-            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF + Message (WhatsApp)'}
+            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF (WhatsApp)'}
           </button>
           <a
             href={share.directWhatsappUrl}

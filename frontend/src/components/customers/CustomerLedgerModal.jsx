@@ -126,7 +126,7 @@ export default function CustomerLedgerModal({
                         share={buildBillWhatsAppShare(sale, shopSettings)}
                         notify={notify}
                         onNeedsTap={setPendingShare}
-                        buttonTitle="Send PDF + Marathi bill on WhatsApp"
+                        buttonTitle="Send bill PDF on WhatsApp"
                       />
                     </div>
                   </td>

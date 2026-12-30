@@ -3,14 +3,14 @@ import { WhatsAppIcon } from '../Icons';
 
 /**
  * Reusable icon button powered by `usePdfWhatsAppShare` and `whatsappDocumentShare`.
- * Always sends the PDF + Marathi message (plus public PDF link when available).
+ * Shares the actual PDF file on mobile (and downloads + opens WhatsApp chat on desktop).
  */
 export default function WhatsAppPdfButton({
   share,
   notify,
   onNeedsTap,
   className = 'btn btn-sm btn-whatsapp btn-icon',
-  buttonTitle = 'Send PDF + Marathi message on WhatsApp',
+  buttonTitle = 'Send PDF on WhatsApp',
   size = 14,
 }) {
   const { busy, handleSendWhatsAppWithPdf } = usePdfWhatsAppShare(share, notify, {

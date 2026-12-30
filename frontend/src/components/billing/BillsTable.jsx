@@ -89,7 +89,7 @@ export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBi
                     share={buildBillWhatsAppShare(sale, shopSettings)}
                     notify={notify}
                     onNeedsTap={onNeedsTap}
-                    buttonTitle="Send PDF + Marathi bill on WhatsApp"
+                    buttonTitle="Send bill PDF on WhatsApp"
                   />
                 </div>
               </td>

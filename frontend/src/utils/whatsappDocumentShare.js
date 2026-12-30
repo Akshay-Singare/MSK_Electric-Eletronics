@@ -12,27 +12,29 @@ import {
  * Every table, modal, and button uses these builders so PDF generation and Marathi message
  * content stay completely synchronized across the entire app.
  */
+function createEmptyShare(label, pdfSuccessPrefix) {
+  const fail = async () => {
+    throw new Error(`${label} not loaded`);
+  };
+  return {
+    title: '',
+    message: '',
+    whatsappUrl: '',
+    directWhatsappUrl: '',
+    customerMobile: '',
+    createPdfFile: fail,
+    downloadPdf: fail,
+    pdfSuccessPrefix,
+  };
+}
+
 export function getDesktopWhatsAppToast(fileName) {
   return `PDF डाउनलोड झाली (${fileName}). WhatsApp मध्ये ही PDF अटॅच करून पाठवा.`;
 }
 
 export function buildBillWhatsAppShare(sale, shopSettings) {
-  if (!sale) {
-    return {
-      title: '',
-      message: '',
-      whatsappUrl: '',
-      directWhatsappUrl: '',
-      customerMobile: '',
-      createPdfFile: async () => {
-        throw new Error('Bill not loaded');
-      },
-      downloadPdf: async () => {
-        throw new Error('Bill not loaded');
-      },
-      pdfSuccessPrefix: 'PDF बिल पावती डाउनलोड झाली',
-    };
-  }
+  const prefix = 'PDF बिल पावती डाउनलोड झाली';
+  if (!sale) return createEmptyShare('Bill', prefix);
 
   return {
     title: `Bill ${sale.billNumber}`,
@@ -42,27 +44,13 @@ export function buildBillWhatsAppShare(sale, shopSettings) {
     customerMobile: sale.customerMobile,
     createPdfFile: () => createBillPdfFile(sale, shopSettings),
     downloadPdf: () => downloadBillPdf(sale, shopSettings),
-    pdfSuccessPrefix: 'PDF बिल पावती डाउनलोड झाली',
+    pdfSuccessPrefix: prefix,
   };
 }
 
 export function buildQuotationWhatsAppShare(quotation, shopSettings) {
-  if (!quotation) {
-    return {
-      title: '',
-      message: '',
-      whatsappUrl: '',
-      directWhatsappUrl: '',
-      customerMobile: '',
-      createPdfFile: async () => {
-        throw new Error('Quotation not loaded');
-      },
-      downloadPdf: async () => {
-        throw new Error('Quotation not loaded');
-      },
-      pdfSuccessPrefix: 'Quotation PDF डाउनलोड झाली',
-    };
-  }
+  const prefix = 'Quotation PDF डाउनलोड झाली';
+  if (!quotation) return createEmptyShare('Quotation', prefix);
 
   return {
     title: `Quotation ${quotation.quotationNumber}`,
@@ -72,6 +60,6 @@ export function buildQuotationWhatsAppShare(quotation, shopSettings) {
     customerMobile: quotation.customerMobile,
     createPdfFile: () => createQuotationPdfFile(quotation, shopSettings),
     downloadPdf: () => downloadQuotationPdf(quotation, shopSettings),
-    pdfSuccessPrefix: 'Quotation PDF डाउनलोड झाली',
+    pdfSuccessPrefix: prefix,
   };
 }

@@ -1,11 +1,12 @@
 /**
- * Shares the actual PDF File + Marathi message directly via WhatsApp.
+ * Shares the actual PDF File directly via WhatsApp.
  *
  * - On mobile / touch devices (Android, iPhone, iPad, including "Desktop site" mode):
  *   1) When Web Share Level 2 (`navigator.canShare({ files })`) is available (HTTPS / localhost),
- *      opens the native share sheet directly with BOTH the PDF file and Marathi message (NO download!).
+ *      calls `navigator.share({ files: [pdfFile] })` with NO `title`/`text` so WhatsApp never
+ *      drops the PDF attachment in favor of a text message.
  *   2) If the browser expires the async gesture (`NotAllowedError` on iOS Safari / slow Android render),
- *      returns `needs_tap` WITHOUT downloading so the user gets a zero-await Share button.
+ *      returns `needs_tap` WITHOUT downloading so the user gets a zero-await Share PDF button.
  *   3) If the mobile browser does NOT support file sharing (e.g. plain HTTP LAN URL or in-app WebView),
  *      returns `needs_tap` with a clear `reason` instead of calling a popup-blocked `window.open()`.
  * - On desktop mouse+keyboard browsers (where file sharing into WhatsApp Web is blocked):
@@ -23,7 +24,7 @@ export function triggerBlobDownload(blob, fileName) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export function canShareFiles(file) {
+function canShareFiles(file) {
   try {
     return Boolean(
       file &&
@@ -37,7 +38,7 @@ export function canShareFiles(file) {
   }
 }
 
-export function isMobileBrowser() {
+function isMobileBrowser() {
   if (typeof navigator === 'undefined') return false;
   if (navigator.userAgentData?.mobile === true) return true;
   const ua = navigator.userAgent || '';
@@ -58,7 +59,7 @@ export function isMobileBrowser() {
   return false;
 }
 
-export function isSecureShareContext() {
+function isSecureShareContext() {
   if (typeof window === 'undefined') return true;
   return Boolean(window.isSecureContext);
 }
@@ -80,7 +81,7 @@ export function prepareDesktopWhatsAppWindow() {
   }
 }
 
-export function openInPreparedWindow(preparedWindow, url) {
+function openInPreparedWindow(preparedWindow, url) {
   if (preparedWindow && !preparedWindow.closed) {
     try {
       preparedWindow.opener = null;
@@ -107,32 +108,9 @@ export function closePreparedWindow(preparedWindow) {
   }
 }
 
-export async function invokeNativeFileShare({ pdfFile, title, text, pdfOnly = false }) {
-  if (pdfOnly) {
-    await navigator.share({ files: [pdfFile] });
-    return { mode: 'pdf_only' };
-  }
-
-  try {
-    await navigator.share({ files: [pdfFile], title, text });
-    return { mode: 'both' };
-  } catch (err) {
-    if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
-      throw err;
-    }
-  }
-
-  // Some Android/iOS builds reject `title` alongside `files` — retry with `files` + `text`.
-  try {
-    await navigator.share({ files: [pdfFile], text });
-    return { mode: 'both' };
-  } catch (err) {
-    if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
-      throw err;
-    }
-  }
-
-  // Final fallback: if sharing PDF + message together is rejected, send ONLY the PDF.
+export async function invokeNativeFileShare({ pdfFile }) {
+  // Always share ONLY `{ files: [pdfFile] }` — passing `title` or `text` causes
+  // WhatsApp on Android/iOS to silently drop the PDF and send only the text message.
   await navigator.share({ files: [pdfFile] });
   return { mode: 'pdf_only' };
 }
@@ -141,8 +119,6 @@ export async function sharePdfViaWhatsApp({
   buildPdfFile,
   whatsappUrl,
   customerMobile,
-  title,
-  text,
   preparedWindow,
 }) {
   const pdfFile = await buildPdfFile();
@@ -156,10 +132,10 @@ export async function sharePdfViaWhatsApp({
 
     if (supportsFileShare) {
       try {
-        const shareResult = await invokeNativeFileShare({ pdfFile, title, text });
+        await invokeNativeFileShare({ pdfFile });
         return {
           status: 'shared',
-          shareMode: shareResult.mode,
+          shareMode: 'pdf_only',
           pdfFile,
           fileName,
           whatsappUrl,

@@ -7,7 +7,7 @@ import { CloseIcon, DownloadIcon, WhatsAppIcon } from '../Icons';
  * WhatsApp share sheet with the PDF attached, or when direct file sharing is unavailable
  * (e.g. plain HTTP LAN URL or in-app WebView).
  */
-export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss, notify }) {
+export default function WhatsAppReadyBanner({ shareState, onDismiss, notify }) {
   const bannerRef = useRef(null);
 
   useEffect(() => {
@@ -28,13 +28,10 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
     reason,
   } = shareState;
 
-  const handleTapShare = async ({ pdfOnly = false } = {}) => {
+  const handleTapSharePdf = async () => {
     try {
-      const result = await invokeNativeFileShare({ pdfFile, title, text, pdfOnly });
+      await invokeNativeFileShare({ pdfFile });
       onDismiss?.();
-      if (!pdfOnly && result?.mode === 'pdf_only') {
-        notify?.('मेसेजसोबत शेअर करता आले नाही, त्यामुळे फक्त PDF शेअर केली आहे.', 'info');
-      }
     } catch (err) {
       if (err?.name !== 'AbortError') {
         notify?.('कृपया "Download PDF" करून WhatsApp मध्ये अटॅच करा.', 'info');
@@ -42,17 +39,17 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
     }
   };
 
-  let heading = `PDF तयार आहे (${fileName}).${customerMobile ? ` (${customerMobile})` : ''} आता खालील बटण दाबून पाठवा:`;
+  let heading = `PDF तयार आहे (${fileName}). आता खालील हिरवे बटण दाबून WhatsApp वर PDF पाठवा:`;
   let helperNote = '';
 
   if (reason === 'insecure_context' || (!supportsFileShare && isSecure === false)) {
     heading = `PDF तयार आहे (${fileName}).`;
     helperNote =
-      'थेट PDF + मेसेज WhatsApp शेअर करण्यासाठी कृपया HTTPS (Vercel) लिंक किंवा Chrome वापरा. सध्या खालील बटणाने WhatsApp चॅट उघडा किंवा PDF डाउनलोड करा.';
+      'थेट PDF WhatsApp शेअर करण्यासाठी कृपया HTTPS (Vercel) लिंक किंवा Chrome वापरा. सध्या खालील बटणाने PDF डाउनलोड करा किंवा चॅट उघडा.';
   } else if (reason === 'unsupported') {
     heading = `PDF तयार आहे (${fileName}).`;
     helperNote =
-      'हा ब्राउझर थेट PDF शेअर सपोर्ट करत नाही (उदा. In-app ब्राउझर). कृपया Chrome / Safari मध्ये उघडा, किंवा खालील बटणाने PDF डाउनलोड करून WhatsApp चॅटमध्ये पाठवा.';
+      'हा ब्राउझर थेट PDF शेअर सपोर्ट करत नाही (उदा. In-app ब्राउझर). कृपया Chrome / Safari मध्ये उघडा, किंवा खालील बटणाने PDF डाउनलोड करून WhatsApp मध्ये पाठवा.';
   }
 
   return (
@@ -91,45 +88,36 @@ export default function WhatsAppReadyBanner({ shareState, title, text, onDismiss
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {supportsFileShare && (
-          <>
-            <button
-              type="button"
-              className="btn btn-sm btn-whatsapp"
-              onClick={() => handleTapShare({ pdfOnly: false })}
-            >
-              <WhatsAppIcon size={15} />
-              Share PDF + Message (WhatsApp)
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-sm btn-secondary"
-              onClick={() => handleTapShare({ pdfOnly: true })}
-            >
-              <WhatsAppIcon size={14} />
-              Share PDF Only
-            </button>
-          </>
+          <button
+            type="button"
+            className="btn btn-sm btn-whatsapp"
+            onClick={handleTapSharePdf}
+          >
+            <WhatsAppIcon size={15} />
+            Share PDF (WhatsApp)
+          </button>
         )}
-
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`btn btn-sm ${supportsFileShare ? 'btn-secondary' : 'btn-whatsapp'}`}
-        >
-          <WhatsAppIcon size={14} />
-          Open WhatsApp Chat{customerMobile ? ` (${customerMobile})` : ''}
-        </a>
 
         <button
           type="button"
-          className="btn btn-sm btn-secondary"
+          className={`btn btn-sm ${supportsFileShare ? 'btn-secondary' : 'btn-primary'}`}
           onClick={() => triggerBlobDownload(pdfFile, fileName)}
         >
           <DownloadIcon size={14} />
           Download PDF
         </button>
+
+        {!supportsFileShare && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-sm btn-whatsapp"
+          >
+            <WhatsAppIcon size={14} />
+            Open Chat{customerMobile ? ` (${customerMobile})` : ''}
+          </a>
+        )}
       </div>
     </div>
   );

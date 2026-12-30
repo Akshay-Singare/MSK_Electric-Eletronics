@@ -46,12 +46,14 @@
   object-fit: cover;
   background: #000;
   border: 1px solid rgba(245, 197, 66, 0.45);
+  flex-shrink: 0;
 }
 
 .home-brand-text {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  min-width: 0;
 }
 
 .home-brand-en {
@@ -524,10 +526,16 @@
   text-align: left;
 }
 
+.home-hero-inner > *,
+.home-contact-card > *,
+.home-footer-brand > * {
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .home-hero-inner,
   .home-contact-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home-hero-title {

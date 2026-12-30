@@ -8,7 +8,7 @@ import { getDesktopWhatsAppToast } from '../utils/whatsappDocumentShare';
 
 /**
  * Shared hook for downloading PDF documents and sending the PDF + Marathi message
- * (including public PDF link when available) via WhatsApp across mobile and desktop.
+ * via WhatsApp across mobile and desktop (with automatic PDF-only fallback on mobile).
  */
 export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
   const [busy, setBusy] = useState(null);
@@ -39,17 +39,12 @@ export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
         buildPdfFile: share.createPdfFile,
         whatsappUrl: share.whatsappUrl,
         customerMobile: share.customerMobile,
-        title: share.title,
-        text: share.message,
         preparedWindow,
       });
 
       if (result.status === 'shared' || result.status === 'cancelled') {
         setShareState(null);
         onNeedsTap?.(null);
-        if (result.status === 'shared' && result.shareMode === 'pdf_only') {
-          notify?.('मेसेजसोबत शेअर करता आले नाही, त्यामुळे फक्त PDF शेअर केली आहे.', 'info');
-        }
       } else if (result.status === 'opened') {
         setShareState(null);
         onNeedsTap?.(null);
@@ -58,15 +53,15 @@ export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
         setShareState(result);
         onNeedsTap?.({ shareState: result, title: share.title, text: share.message });
         if (result.supportsFileShare) {
-          notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
+          notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF पाठवा.', 'success');
         } else if (result.reason === 'insecure_context') {
           notify?.(
-            'थेट PDF शेअरसाठी HTTPS (Vercel) लिंक वापरा. खालील बटणाने WhatsApp चॅट उघडा.',
+            'थेट PDF शेअरसाठी HTTPS (Vercel) लिंक वापरा.',
             'info'
           );
         } else {
           notify?.(
-            'थेट PDF शेअर या ब्राउझरमध्ये उपलब्ध नाही. खालील बटणाने WhatsApp चॅट उघडा किंवा PDF डाउनलोड करा.',
+            'थेट PDF शेअर या ब्राउझरमध्ये उपलब्ध नाही. खालील बटणाने PDF डाउनलोड करून पाठवा.',
             'info'
           );
         }

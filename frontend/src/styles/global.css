@@ -183,6 +183,7 @@ textarea {
   padding: 24px 28px 40px;
   max-width: 1360px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -221,6 +222,8 @@ textarea {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card-header {
@@ -299,9 +302,15 @@ textarea {
 
 .two-col-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+}
+
+.two-col-grid > *,
+.billing-grid > *,
+.kpi-grid > * {
+  min-width: 0;
 }
 
 .billing-grid {
@@ -530,7 +539,12 @@ textarea {
 /* Tables */
 .table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
 }
 
 .data-table {
@@ -698,7 +712,9 @@ textarea {
 
 .modal-body {
   padding: 18px 20px;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .modal-footer {
@@ -772,6 +788,8 @@ textarea {
   border-radius: var(--radius-md);
   padding: 22px 24px;
   background: #fff;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .receipt-header {

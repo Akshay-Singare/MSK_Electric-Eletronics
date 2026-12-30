@@ -85,7 +85,7 @@ textarea {
 @media (max-width: 1024px) {
   .two-col-grid,
   .billing-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
@@ -133,6 +133,10 @@ textarea {
   .mobile-header {
     display: flex;
     gap: 8px;
+  }
+
+  .mobile-brand-btn {
+    min-width: 0;
   }
 
   .mobile-brand-btn strong {
@@ -340,12 +344,13 @@ textarea {
   .filter-date-group {
     width: 100%;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 8px;
   }
 
   .filter-date-group .form-input {
     width: 100%;
+    min-width: 0;
   }
 
   .filter-actions {
@@ -366,7 +371,7 @@ textarea {
   }
 
   .growth-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
@@ -388,7 +393,7 @@ textarea {
   .form-grid,
   .shortage-options,
   .receipt-meta {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Larger, easier tap targets on phones */
@@ -432,10 +437,20 @@ textarea {
 
   .modal-footer {
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    gap: 8px;
   }
 
   .modal-footer .btn {
-    flex: 1 1 auto;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .modal-footer .btn-whatsapp {
+    flex: 1 1 100%;
+    order: -1;
   }
 
   /* Toast sits cleanly above the fixed bottom nav bar */
@@ -462,15 +477,28 @@ textarea {
   /* Smooth scrollable tables on narrow screens */
   .table-wrap {
     position: relative;
+    scrollbar-width: thin;
+  }
+
+  .data-table {
+    font-size: 12.5px;
   }
 
   .data-table th,
   .data-table td {
-    padding: 10px 11px;
+    padding: 9px 10px;
   }
 
   .row-actions {
     flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .row-actions .btn-icon {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px;
+    flex-shrink: 0;
   }
 
   /* Home & Login mobile polish */
@@ -498,7 +526,7 @@ textarea {
 @media (max-width: 460px) {
   .kpi-grid,
   .payment-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .home-hero-title {
