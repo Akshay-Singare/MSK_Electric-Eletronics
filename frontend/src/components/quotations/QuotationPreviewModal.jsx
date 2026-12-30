@@ -34,8 +34,7 @@ export default function QuotationPreviewModal({
     handleDownloadPdf,
     handleSendWhatsAppWithPdf,
   } = usePdfWhatsAppShare({
-    title: `Quotation ${safeQuotation.quotationNumber}`,
-    messageWithPdf,
+    customerMobile: safeQuotation.customerMobile,
     whatsappUrlWithPdf,
     downloadPdf: () => downloadQuotationPdf(quotation, shopSettings),
     createPdfFile: () => createQuotationPdfFile(quotation, shopSettings),
@@ -89,20 +88,20 @@ export default function QuotationPreviewModal({
             href={directWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-secondary"
-            title="Open WhatsApp message directly without waiting for PDF"
+            className="btn btn-whatsapp"
+            title={`Open WhatsApp chat with ${quotation.customerMobile}`}
           >
-            <WhatsAppIcon size={15} />
-            Only WhatsApp
+            <WhatsAppIcon size={16} />
+            Send WhatsApp ({quotation.customerMobile})
           </a>
           <button
             type="button"
-            className="btn btn-whatsapp"
+            className="btn btn-secondary"
             disabled={Boolean(busy)}
             onClick={handleSendWhatsAppWithPdf}
           >
-            <WhatsAppIcon size={16} />
-            {busy === 'whatsapp' ? 'तयार होत आहे...' : 'WhatsApp + PDF कोटेशन'}
+            <WhatsAppIcon size={15} />
+            {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'PDF + WhatsApp'}
           </button>
         </>
       }

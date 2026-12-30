@@ -207,6 +207,7 @@ export default function App() {
       </Layout>
 
       <BillReceiptModal
+        key={activeBill?.id || 'receipt-closed'}
         open={Boolean(activeBill)}
         sale={activeBill}
         shopSettings={shopSettings}

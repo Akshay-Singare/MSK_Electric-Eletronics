@@ -10,8 +10,7 @@ import {
  * reliably across desktop, Android Chrome, and iPhone Safari.
  */
 export function usePdfWhatsAppShare({
-  title,
-  messageWithPdf,
+  customerMobile,
   whatsappUrlWithPdf,
   downloadPdf,
   createPdfFile,
@@ -42,22 +41,22 @@ export function usePdfWhatsAppShare({
       const result = await sharePdfViaWhatsApp({
         buildPdfFile: createPdfFile,
         whatsappUrl: whatsappUrlWithPdf,
-        title,
-        text: messageWithPdf,
+        customerMobile,
         preparedWindow,
       });
 
       if (result.status === 'opened') {
-        setShareState(null);
+        setShareState(result);
         notify?.(
           `PDF डाउनलोड झाली (${result.fileName}). WhatsApp मध्ये फक्त ही PDF फाईल अटॅच करून पाठवा.`,
           'info'
         );
-      } else if (result.status === 'needs_tap') {
+      } else {
         setShareState(result);
-        notify?.('PDF तयार आहे! खालील हिरव्या बटणावर टॅप करून WhatsApp उघडा.', 'info');
-      } else if (result.status === 'shared') {
-        setShareState(null);
+        notify?.(
+          `PDF डाउनलोड झाली! आता "${customerMobile}" वर WhatsApp उघडण्यासाठी हिरवे बटण दाबा.`,
+          'success'
+        );
       }
     } catch (err) {
       closePreparedWindow(preparedWindow);

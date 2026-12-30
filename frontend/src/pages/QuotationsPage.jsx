@@ -189,6 +189,7 @@ export default function QuotationsPage({ shopSettings, onConvertToBill, notify }
       )}
 
       <QuotationPreviewModal
+        key={previewQuotation?.id || 'qtn-closed'}
         open={Boolean(previewQuotation)}
         quotation={previewQuotation}
         shopSettings={shopSettings}
