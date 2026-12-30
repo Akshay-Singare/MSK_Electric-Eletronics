@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
 import { dashboardApi } from '../api/dashboardApi';
+import WhatsAppPdfButton from '../components/common/WhatsAppPdfButton';
+import WhatsAppReadyBanner from '../components/common/WhatsAppReadyBanner';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
-import { PlusCircleIcon, WhatsAppIcon } from '../components/Icons';
+import { PlusCircleIcon } from '../components/Icons';
 import { PaymentStatusBadge, StockStatusBadge } from '../components/StatusBadge';
 import { formatCurrency, formatDateTime, formatQty } from '../utils/formatters';
 import { resolveShopInfo } from '../utils/shopUtils';
-import { buildWhatsAppBillUrl } from '../utils/whatsapp';
+import { buildBillWhatsAppShare } from '../utils/whatsappDocumentShare';
 
 export default function DashboardPage({ onNavigate, onViewBill, shopSettings, notify }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [pendingShare, setPendingShare] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -100,6 +103,17 @@ export default function DashboardPage({ onNavigate, onViewBill, shopSettings, no
                   View All
                 </button>
               </div>
+              {pendingShare && (
+                <div style={{ padding: '12px 16px 0' }}>
+                  <WhatsAppReadyBanner
+                    shareState={pendingShare.shareState}
+                    title={pendingShare.title}
+                    text={pendingShare.text}
+                    onDismiss={() => setPendingShare(null)}
+                    notify={notify}
+                  />
+                </div>
+              )}
               {data.recentSales.length === 0 ? (
                 <EmptyState
                   title="No bills yet"
@@ -153,15 +167,12 @@ export default function DashboardPage({ onNavigate, onViewBill, shopSettings, no
                               >
                                 Pavti
                               </button>
-                              <a
-                                href={buildWhatsAppBillUrl(sale, shopSettings)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-sm btn-whatsapp btn-icon"
-                                title="Send Marathi bill on WhatsApp"
-                              >
-                                <WhatsAppIcon size={14} />
-                              </a>
+                              <WhatsAppPdfButton
+                                share={buildBillWhatsAppShare(sale, shopSettings)}
+                                notify={notify}
+                                onNeedsTap={setPendingShare}
+                                buttonTitle="Send PDF + Marathi bill on WhatsApp"
+                              />
                             </div>
                           </td>
                         </tr>

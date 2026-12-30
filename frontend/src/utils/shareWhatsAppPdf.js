@@ -36,7 +36,10 @@ export function canShareFiles(file) {
 
 function isMobileBrowser() {
   if (typeof navigator === 'undefined') return false;
-  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  const ua = navigator.userAgent || '';
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+  // Detect iPadOS / iOS Safari reporting a desktop Macintosh user agent
+  return Boolean(/Macintosh|MacIntel/i.test(navigator.platform || ua) && navigator.maxTouchPoints > 1);
 }
 
 export function prepareDesktopWhatsAppWindow() {

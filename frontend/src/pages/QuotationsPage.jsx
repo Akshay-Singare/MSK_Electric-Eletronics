@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { categoryApi } from '../api/categoryApi';
 import { quotationApi } from '../api/quotationApi';
 import PaginationBar from '../components/common/PaginationBar';
+import WhatsAppReadyBanner from '../components/common/WhatsAppReadyBanner';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
 import { SearchIcon } from '../components/Icons';
 import QuotationFormModal from '../components/quotations/QuotationFormModal';
@@ -22,6 +23,7 @@ export default function QuotationsPage({ shopSettings, onConvertToBill, notify }
   const [modalState, setModalState] = useState({ open: false, quotation: null, key: 0 });
   const [previewQuotation, setPreviewQuotation] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [pendingShare, setPendingShare] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -130,6 +132,18 @@ export default function QuotationsPage({ shopSettings, onConvertToBill, notify }
           </form>
         </div>
 
+        {pendingShare && (
+          <div style={{ padding: '12px 16px 0' }}>
+            <WhatsAppReadyBanner
+              shareState={pendingShare.shareState}
+              title={pendingShare.title}
+              text={pendingShare.text}
+              onDismiss={() => setPendingShare(null)}
+              notify={notify}
+            />
+          </div>
+        )}
+
         {loading ? (
           <LoadingSpinner label="Loading quotations..." />
         ) : pageData.content.length === 0 ? (
@@ -155,6 +169,8 @@ export default function QuotationsPage({ shopSettings, onConvertToBill, notify }
               onPreview={setPreviewQuotation}
               onEdit={(q) => setModalState((s) => ({ open: true, quotation: q, key: s.key + 1 }))}
               onDelete={handleDelete}
+              notify={notify}
+              onNeedsTap={setPendingShare}
             />
             <PaginationBar
               page={pageData.page}

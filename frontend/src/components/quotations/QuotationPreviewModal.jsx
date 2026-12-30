@@ -1,9 +1,8 @@
 import shopLogo from '../../assets/msk-logo.jpg';
 import { usePdfWhatsAppShare } from '../../hooks/usePdfWhatsAppShare';
 import { formatCurrency, formatDateTime, formatQty } from '../../utils/formatters';
-import { createQuotationPdfFile, downloadQuotationPdf } from '../../utils/pdf/quotationPdfGenerator';
 import { resolveShopInfo } from '../../utils/shopUtils';
-import { buildMarathiQuotationMessage, buildWhatsAppQuotationUrl } from '../../utils/whatsapp';
+import { buildQuotationWhatsAppShare } from '../../utils/whatsappDocumentShare';
 import WhatsAppReadyBanner from '../common/WhatsAppReadyBanner';
 import { DownloadIcon, PrintIcon, WhatsAppIcon } from '../Icons';
 import Modal from '../Modal';
@@ -16,16 +15,7 @@ export default function QuotationPreviewModal({
   onConvertToBill,
   notify,
 }) {
-  const safeQuotation = quotation || { quotationNumber: '', customerName: '', customerMobile: '', items: [] };
-  const messageWithPdf = quotation
-    ? buildMarathiQuotationMessage(quotation, shopSettings, { pdfIncluded: true })
-    : '';
-  const whatsappUrlWithPdf = quotation
-    ? buildWhatsAppQuotationUrl(quotation, shopSettings, { pdfIncluded: true })
-    : '';
-  const directWhatsappUrl = quotation
-    ? buildWhatsAppQuotationUrl(quotation, shopSettings, { pdfIncluded: false })
-    : '';
+  const share = buildQuotationWhatsAppShare(quotation, shopSettings);
 
   const {
     busy,
@@ -33,16 +23,7 @@ export default function QuotationPreviewModal({
     resetShareState,
     handleDownloadPdf,
     handleSendWhatsAppWithPdf,
-  } = usePdfWhatsAppShare({
-    title: `Quotation ${safeQuotation.quotationNumber}`,
-    messageWithPdf,
-    customerMobile: safeQuotation.customerMobile,
-    whatsappUrlWithPdf,
-    downloadPdf: () => downloadQuotationPdf(quotation, shopSettings),
-    createPdfFile: () => createQuotationPdfFile(quotation, shopSettings),
-    pdfSuccessPrefix: 'Quotation PDF डाउनलोड झाली',
-    notify,
-  });
+  } = usePdfWhatsAppShare(share, notify);
 
   if (!open || !quotation) return null;
 
@@ -96,7 +77,7 @@ export default function QuotationPreviewModal({
             {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF + Message (WhatsApp)'}
           </button>
           <a
-            href={directWhatsappUrl}
+            href={share.directWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-secondary"
@@ -110,8 +91,8 @@ export default function QuotationPreviewModal({
     >
       <WhatsAppReadyBanner
         shareState={shareState}
-        title={`Quotation ${quotation.quotationNumber}`}
-        text={messageWithPdf}
+        title={share.title}
+        text={share.message}
         onDismiss={resetShareState}
         notify={notify}
       />

@@ -1,9 +1,11 @@
 import { formatCurrency, formatDateTime, getPaymentModeLabel } from '../../utils/formatters';
-import { buildSaleReminderUrl, buildWhatsAppBillUrl } from '../../utils/whatsapp';
+import { buildSaleReminderUrl } from '../../utils/whatsapp';
+import { buildBillWhatsAppShare } from '../../utils/whatsappDocumentShare';
+import WhatsAppPdfButton from '../common/WhatsAppPdfButton';
 import { WhatsAppIcon } from '../Icons';
 import { PaymentStatusBadge } from '../StatusBadge';
 
-export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBill }) {
+export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBill, notify, onNeedsTap }) {
   return (
     <div className="table-wrap">
       <table className="data-table">
@@ -83,15 +85,12 @@ export default function BillsTable({ sales, shopSettings, onCollectDue, onViewBi
                   >
                     View / PDF
                   </button>
-                  <a
-                    href={buildWhatsAppBillUrl(sale, shopSettings)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-sm btn-whatsapp btn-icon"
-                    title="Send Marathi bill on WhatsApp"
-                  >
-                    <WhatsAppIcon size={14} />
-                  </a>
+                  <WhatsAppPdfButton
+                    share={buildBillWhatsAppShare(sale, shopSettings)}
+                    notify={notify}
+                    onNeedsTap={onNeedsTap}
+                    buttonTitle="Send PDF + Marathi bill on WhatsApp"
+                  />
                 </div>
               </td>
             </tr>

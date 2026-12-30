@@ -4,31 +4,26 @@ import {
   prepareDesktopWhatsAppWindow,
   sharePdfViaWhatsApp,
 } from '../utils/shareWhatsAppPdf';
+import { getDesktopWhatsAppToast } from '../utils/whatsappDocumentShare';
 
 /**
- * Shared hook for downloading PDF documents and sending the actual PDF + message
- * via WhatsApp across mobile (Android / iPhone) and desktop browsers.
+ * Shared hook for downloading PDF documents and sending the PDF + Marathi message
+ * (including public PDF link when available) via WhatsApp across mobile and desktop.
  */
-export function usePdfWhatsAppShare({
-  title,
-  messageWithPdf,
-  customerMobile,
-  whatsappUrlWithPdf,
-  downloadPdf,
-  createPdfFile,
-  pdfSuccessPrefix,
-  notify,
-}) {
+export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
   const [busy, setBusy] = useState(null);
   const [shareState, setShareState] = useState(null);
 
-  const resetShareState = () => setShareState(null);
+  const resetShareState = () => {
+    setShareState(null);
+    onNeedsTap?.(null);
+  };
 
   const handleDownloadPdf = async () => {
     setBusy('pdf');
     try {
-      const { fileName } = await downloadPdf();
-      notify?.(`${pdfSuccessPrefix}: ${fileName}`, 'success');
+      const { fileName } = await share.downloadPdf();
+      notify?.(`${share.pdfSuccessPrefix}: ${fileName}`, 'success');
     } catch (err) {
       notify?.(`PDF तयार करताना त्रुटी: ${err.message}`, 'error');
     } finally {
@@ -41,25 +36,25 @@ export function usePdfWhatsAppShare({
     const preparedWindow = prepareDesktopWhatsAppWindow();
     try {
       const result = await sharePdfViaWhatsApp({
-        buildPdfFile: createPdfFile,
-        whatsappUrl: whatsappUrlWithPdf,
-        customerMobile,
-        title,
-        text: messageWithPdf,
+        buildPdfFile: share.createPdfFile,
+        whatsappUrl: share.whatsappUrl,
+        customerMobile: share.customerMobile,
+        title: share.title,
+        text: share.message,
         preparedWindow,
       });
 
       if (result.status === 'shared' || result.status === 'cancelled') {
         setShareState(null);
+        onNeedsTap?.(null);
       } else if (result.status === 'opened') {
         setShareState(null);
-        notify?.(
-          `PDF डाउनलोड झाली (${result.fileName}). WhatsApp मध्ये ही PDF अटॅच करून पाठवा.`,
-          'info'
-        );
+        onNeedsTap?.(null);
+        notify?.(getDesktopWhatsAppToast(result.fileName), 'info');
       } else {
         setShareState(result);
-        notify?.('PDF तयार आहे! खालील हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
+        onNeedsTap?.({ shareState: result, title: share.title, text: share.message });
+        notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
       }
     } catch (err) {
       closePreparedWindow(preparedWindow);

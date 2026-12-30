@@ -1,25 +1,15 @@
 import shopLogo from '../assets/msk-logo.jpg';
 import { usePdfWhatsAppShare } from '../hooks/usePdfWhatsAppShare';
 import { formatCurrency, formatDateTime, formatQty, getPaymentModeLabel } from '../utils/formatters';
-import { createBillPdfFile, downloadBillPdf } from '../utils/pdf/billPdfGenerator';
 import { resolveShopInfo } from '../utils/shopUtils';
-import { buildMarathiBillMessage, buildWhatsAppBillUrl } from '../utils/whatsapp';
+import { buildBillWhatsAppShare } from '../utils/whatsappDocumentShare';
 import WhatsAppReadyBanner from './common/WhatsAppReadyBanner';
 import { DownloadIcon, PrintIcon, WhatsAppIcon } from './Icons';
 import Modal from './Modal';
 import { PaymentStatusBadge } from './StatusBadge';
 
 export default function BillReceiptModal({ open, sale, shopSettings, onClose, notify }) {
-  const safeSale = sale || { billNumber: '', customerName: '', customerMobile: '', items: [] };
-  const messageWithPdf = sale
-    ? buildMarathiBillMessage(sale, shopSettings, { pdfIncluded: true })
-    : '';
-  const whatsappUrlWithPdf = sale
-    ? buildWhatsAppBillUrl(sale, shopSettings, { pdfIncluded: true })
-    : '';
-  const directWhatsappUrl = sale
-    ? buildWhatsAppBillUrl(sale, shopSettings, { pdfIncluded: false })
-    : '';
+  const share = buildBillWhatsAppShare(sale, shopSettings);
 
   const {
     busy,
@@ -27,16 +17,7 @@ export default function BillReceiptModal({ open, sale, shopSettings, onClose, no
     resetShareState,
     handleDownloadPdf,
     handleSendWhatsAppWithPdf,
-  } = usePdfWhatsAppShare({
-    title: `Bill ${safeSale.billNumber}`,
-    messageWithPdf,
-    customerMobile: safeSale.customerMobile,
-    whatsappUrlWithPdf,
-    downloadPdf: () => downloadBillPdf(sale, shopSettings),
-    createPdfFile: () => createBillPdfFile(sale, shopSettings),
-    pdfSuccessPrefix: 'PDF बिल पावती डाउनलोड झाली',
-    notify,
-  });
+  } = usePdfWhatsAppShare(share, notify);
 
   if (!open || !sale) return null;
 
@@ -80,7 +61,7 @@ export default function BillReceiptModal({ open, sale, shopSettings, onClose, no
             {busy === 'whatsapp' ? 'PDF तयार होत आहे...' : 'Send PDF + Message (WhatsApp)'}
           </button>
           <a
-            href={directWhatsappUrl}
+            href={share.directWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-secondary"
@@ -94,8 +75,8 @@ export default function BillReceiptModal({ open, sale, shopSettings, onClose, no
     >
       <WhatsAppReadyBanner
         shareState={shareState}
-        title={`Bill ${sale.billNumber}`}
-        text={messageWithPdf}
+        title={share.title}
+        text={share.message}
         onDismiss={resetShareState}
         notify={notify}
       />

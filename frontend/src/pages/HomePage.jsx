@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { productApi } from '../api/productApi';
 import HomeContactSection from '../components/home/HomeContactSection';
+import HomeFooter from '../components/home/HomeFooter';
 import HomeHero from '../components/home/HomeHero';
 import HomeNavbar from '../components/home/HomeNavbar';
 import HomeProductsSection from '../components/home/HomeProductsSection';
-import { DEVELOPER_NAME, DEVELOPER_URL } from '../constants/appConstants';
 import { buildInquiryWhatsAppUrl, resolveShopInfo } from '../utils/shopUtils';
 
 const HIGHLIGHTS = [
@@ -95,25 +95,13 @@ export default function HomePage({ shopSettings, isLoggedIn, onOpenLogin }) {
         whatsappUrl={whatsappUrl}
       />
 
-      <footer className="home-footer">
-        <div className="home-footer-inner">
-          <div>
-            <strong style={{ color: '#f8fafc' }}>{shop.shopNameEn}</strong> — {shop.shopNameMr}
-          </div>
-          <div>{shop.footerMr}</div>
-          <div>
-            Developed by{' '}
-            <a
-              href={DEVELOPER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="developer-credit-link"
-            >
-              {DEVELOPER_NAME}
-            </a>
-          </div>
-        </div>
-      </footer>
+      <HomeFooter
+        shopNameEn={shop.shopNameEn}
+        shopNameMr={shop.shopNameMr}
+        address={shop.address}
+        phones={shop.phones}
+        hasProducts={products.length > 0}
+      />
     </div>
   );
 }

@@ -240,6 +240,7 @@ export default function CustomersPage({ onViewBill, shopSettings, notify }) {
           shopSettings={shopSettings}
           onClose={() => setLedgerCustomer(null)}
           onViewBill={onViewBill}
+          notify={notify}
         />
       )}
     </div>

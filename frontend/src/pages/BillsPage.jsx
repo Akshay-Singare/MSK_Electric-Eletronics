@@ -4,6 +4,7 @@ import BillsFilterBar from '../components/billing/BillsFilterBar';
 import BillsTable from '../components/billing/BillsTable';
 import RecordPaymentModal from '../components/billing/RecordPaymentModal';
 import PaginationBar from '../components/common/PaginationBar';
+import WhatsAppReadyBanner from '../components/common/WhatsAppReadyBanner';
 import { EmptyState, LoadingSpinner } from '../components/Feedback';
 import { validateDateRange } from '../utils/validators';
 
@@ -31,6 +32,7 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
   const [paymentSale, setPaymentSale] = useState(null);
   const [savingPayment, setSavingPayment] = useState(false);
   const [dateError, setDateError] = useState('');
+  const [pendingShare, setPendingShare] = useState(null);
   const [appliedFilters, setAppliedFilters] = useState({
     ...EMPTY_FILTERS,
     query: initialQuery.trim(),
@@ -152,6 +154,18 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
           />
         </div>
 
+        {pendingShare && (
+          <div style={{ padding: '12px 16px 0' }}>
+            <WhatsAppReadyBanner
+              shareState={pendingShare.shareState}
+              title={pendingShare.title}
+              text={pendingShare.text}
+              onDismiss={() => setPendingShare(null)}
+              notify={notify}
+            />
+          </div>
+        )}
+
         {loading ? (
           <LoadingSpinner label="Loading bills..." />
         ) : pageData.content.length === 0 ? (
@@ -166,6 +180,8 @@ export default function BillsPage({ initialQuery = '', onViewBill, shopSettings,
               shopSettings={shopSettings}
               onCollectDue={setPaymentSale}
               onViewBill={onViewBill}
+              notify={notify}
+              onNeedsTap={setPendingShare}
             />
             <PaginationBar
               page={pageData.page}

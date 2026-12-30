@@ -1,6 +1,7 @@
 import { formatCurrency, formatDateTime } from '../../utils/formatters';
-import { buildWhatsAppQuotationUrl } from '../../utils/whatsapp';
-import { EditIcon, TrashIcon, WhatsAppIcon } from '../Icons';
+import { buildQuotationWhatsAppShare } from '../../utils/whatsappDocumentShare';
+import WhatsAppPdfButton from '../common/WhatsAppPdfButton';
+import { EditIcon, TrashIcon } from '../Icons';
 
 export default function QuotationsTable({
   quotations,
@@ -9,6 +10,8 @@ export default function QuotationsTable({
   onPreview,
   onEdit,
   onDelete,
+  notify,
+  onNeedsTap,
 }) {
   return (
     <div className="table-wrap">
@@ -68,15 +71,12 @@ export default function QuotationsTable({
                   >
                     View / PDF
                   </button>
-                  <a
-                    href={buildWhatsAppQuotationUrl(q, shopSettings)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-sm btn-whatsapp btn-icon"
-                    title="Send Marathi quotation on WhatsApp"
-                  >
-                    <WhatsAppIcon size={14} />
-                  </a>
+                  <WhatsAppPdfButton
+                    share={buildQuotationWhatsAppShare(q, shopSettings)}
+                    notify={notify}
+                    onNeedsTap={onNeedsTap}
+                    buttonTitle="Send PDF + Marathi quotation on WhatsApp"
+                  />
                   {q.status !== 'CONVERTED' && (
                     <button
                       type="button"
