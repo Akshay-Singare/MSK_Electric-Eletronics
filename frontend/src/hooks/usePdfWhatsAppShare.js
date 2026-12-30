@@ -47,6 +47,9 @@ export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
       if (result.status === 'shared' || result.status === 'cancelled') {
         setShareState(null);
         onNeedsTap?.(null);
+        if (result.status === 'shared' && result.shareMode === 'pdf_only') {
+          notify?.('मेसेजसोबत शेअर करता आले नाही, त्यामुळे फक्त PDF शेअर केली आहे.', 'info');
+        }
       } else if (result.status === 'opened') {
         setShareState(null);
         onNeedsTap?.(null);
@@ -54,7 +57,19 @@ export function usePdfWhatsAppShare(share, notify, { onNeedsTap } = {}) {
       } else {
         setShareState(result);
         onNeedsTap?.({ shareState: result, title: share.title, text: share.message });
-        notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
+        if (result.supportsFileShare) {
+          notify?.('PDF तयार आहे! हिरवे बटण दाबून WhatsApp वर PDF व मेसेज पाठवा.', 'success');
+        } else if (result.reason === 'insecure_context') {
+          notify?.(
+            'थेट PDF शेअरसाठी HTTPS (Vercel) लिंक वापरा. खालील बटणाने WhatsApp चॅट उघडा.',
+            'info'
+          );
+        } else {
+          notify?.(
+            'थेट PDF शेअर या ब्राउझरमध्ये उपलब्ध नाही. खालील बटणाने WhatsApp चॅट उघडा किंवा PDF डाउनलोड करा.',
+            'info'
+          );
+        }
       }
     } catch (err) {
       closePreparedWindow(preparedWindow);

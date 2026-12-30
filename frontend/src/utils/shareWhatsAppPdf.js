@@ -1,11 +1,14 @@
 /**
- * Shares the actual PDF File + Marathi message (with shop website link) directly via WhatsApp.
+ * Shares the actual PDF File + Marathi message directly via WhatsApp.
  *
- * - On Android / iPhone supporting Web Share Level 2 (`navigator.canShare({ files })`):
- *   Sends the real PDF file + message directly to the native share sheet (no unwanted download!).
- *   If iOS Safari expires the gesture during async PDF rendering, returns `needs_tap`
- *   so the user gets a zero-await button that shares the PDF + message cleanly on the next tap.
- * - On desktop browsers (where file sharing into WhatsApp Web is blocked by the browser):
+ * - On mobile / touch devices (Android, iPhone, iPad, including "Desktop site" mode):
+ *   1) When Web Share Level 2 (`navigator.canShare({ files })`) is available (HTTPS / localhost),
+ *      opens the native share sheet directly with BOTH the PDF file and Marathi message (NO download!).
+ *   2) If the browser expires the async gesture (`NotAllowedError` on iOS Safari / slow Android render),
+ *      returns `needs_tap` WITHOUT downloading so the user gets a zero-await Share button.
+ *   3) If the mobile browser does NOT support file sharing (e.g. plain HTTP LAN URL or in-app WebView),
+ *      returns `needs_tap` with a clear `reason` instead of calling a popup-blocked `window.open()`.
+ * - On desktop mouse+keyboard browsers (where file sharing into WhatsApp Web is blocked):
  *   Downloads the PDF and navigates a pre-opened tab directly to the customer's WhatsApp chat.
  */
 export function triggerBlobDownload(blob, fileName) {
@@ -34,12 +37,30 @@ export function canShareFiles(file) {
   }
 }
 
-function isMobileBrowser() {
+export function isMobileBrowser() {
   if (typeof navigator === 'undefined') return false;
+  if (navigator.userAgentData?.mobile === true) return true;
   const ua = navigator.userAgent || '';
-  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+  if (/Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return true;
   // Detect iPadOS / iOS Safari reporting a desktop Macintosh user agent
-  return Boolean(/Macintosh|MacIntel/i.test(navigator.platform || ua) && navigator.maxTouchPoints > 1);
+  if (/Macintosh|MacIntel/i.test(navigator.platform || ua) && navigator.maxTouchPoints > 1) {
+    return true;
+  }
+  // Detect Android Chrome / mobile browsers with "Desktop site" enabled
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches &&
+    navigator.maxTouchPoints > 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function isSecureShareContext() {
+  if (typeof window === 'undefined') return true;
+  return Boolean(window.isSecureContext);
 }
 
 export function prepareDesktopWhatsAppWindow() {
@@ -86,6 +107,36 @@ export function closePreparedWindow(preparedWindow) {
   }
 }
 
+export async function invokeNativeFileShare({ pdfFile, title, text, pdfOnly = false }) {
+  if (pdfOnly) {
+    await navigator.share({ files: [pdfFile] });
+    return { mode: 'pdf_only' };
+  }
+
+  try {
+    await navigator.share({ files: [pdfFile], title, text });
+    return { mode: 'both' };
+  } catch (err) {
+    if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
+      throw err;
+    }
+  }
+
+  // Some Android/iOS builds reject `title` alongside `files` — retry with `files` + `text`.
+  try {
+    await navigator.share({ files: [pdfFile], text });
+    return { mode: 'both' };
+  } catch (err) {
+    if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') {
+      throw err;
+    }
+  }
+
+  // Final fallback: if sharing PDF + message together is rejected, send ONLY the PDF.
+  await navigator.share({ files: [pdfFile] });
+  return { mode: 'pdf_only' };
+}
+
 export async function sharePdfViaWhatsApp({
   buildPdfFile,
   whatsappUrl,
@@ -96,46 +147,70 @@ export async function sharePdfViaWhatsApp({
 }) {
   const pdfFile = await buildPdfFile();
   const fileName = pdfFile.name;
+  const mobile = isMobileBrowser();
+  const isSecure = isSecureShareContext();
   const supportsFileShare = canShareFiles(pdfFile);
 
-  // On mobile phones with native file sharing: send the actual PDF + message directly (NO download!)
-  if (supportsFileShare && isMobileBrowser()) {
-    try {
-      await navigator.share({ files: [pdfFile], title, text });
-      closePreparedWindow(preparedWindow);
-      return {
-        status: 'shared',
-        pdfFile,
-        fileName,
-        whatsappUrl,
-        customerMobile,
-        supportsFileShare,
-      };
-    } catch (err) {
-      closePreparedWindow(preparedWindow);
-      if (err?.name === 'AbortError') {
+  if (mobile) {
+    closePreparedWindow(preparedWindow);
+
+    if (supportsFileShare) {
+      try {
+        const shareResult = await invokeNativeFileShare({ pdfFile, title, text });
         return {
-          status: 'cancelled',
+          status: 'shared',
+          shareMode: shareResult.mode,
           pdfFile,
           fileName,
           whatsappUrl,
           customerMobile,
           supportsFileShare,
+          isSecure,
+          reason: null,
+        };
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          return {
+            status: 'cancelled',
+            pdfFile,
+            fileName,
+            whatsappUrl,
+            customerMobile,
+            supportsFileShare,
+            isSecure,
+            reason: null,
+          };
+        }
+        // Gesture expired during async PDF rendering (e.g. iOS Safari / slow Android).
+        // Do NOT download — return needs_tap for a zero-await Share button.
+        return {
+          status: 'needs_tap',
+          pdfFile,
+          fileName,
+          whatsappUrl,
+          customerMobile,
+          supportsFileShare,
+          isSecure,
+          reason: 'gesture_expired',
         };
       }
-      // iOS Safari expired gesture after html2canvas: return needs_tap WITHOUT downloading.
-      return {
-        status: 'needs_tap',
-        pdfFile,
-        fileName,
-        whatsappUrl,
-        customerMobile,
-        supportsFileShare,
-      };
     }
+
+    // Mobile browser cannot share files here (e.g. plain HTTP LAN IP or in-app WebView).
+    // Do NOT silently download or call popup-blocked window.open() — show direct buttons!
+    return {
+      status: 'needs_tap',
+      pdfFile,
+      fileName,
+      whatsappUrl,
+      customerMobile,
+      supportsFileShare: false,
+      isSecure,
+      reason: isSecure ? 'unsupported' : 'insecure_context',
+    };
   }
 
-  // Fallback for desktop / browsers without file share support
+  // Desktop browser fallback: download PDF + open pre-opened WhatsApp chat tab
   triggerBlobDownload(pdfFile, fileName);
   const opened = openInPreparedWindow(preparedWindow, whatsappUrl);
   return {
@@ -145,5 +220,7 @@ export async function sharePdfViaWhatsApp({
     whatsappUrl,
     customerMobile,
     supportsFileShare,
+    isSecure,
+    reason: opened ? null : 'popup_blocked',
   };
 }
