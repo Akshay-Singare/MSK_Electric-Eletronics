@@ -209,33 +209,125 @@ export default function QuotationFormModal({
           <FieldError message={errors.items} />
 
           {form.items.length > 0 && (
-            <div className="table-wrap" style={{ marginTop: 12 }}>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Item Name</th>
-                    <th style={{ width: 92 }}>Unit</th>
-                    <th style={{ width: 82 }}>Qty</th>
-                    <th className="text-right" style={{ width: 95 }}>
-                      Buy (खरेदी)
-                    </th>
-                    <th style={{ width: 105 }}>Rate (₹)</th>
-                    <th className="text-right">Total</th>
-                    <th style={{ width: 38 }} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.items.map((item, idx) => {
-                    const rowErr = errors.itemErrors?.[idx] || {};
-                    const hasBuyPrice = item.purchasePrice !== null && item.purchasePrice !== undefined;
-                    const belowCost =
-                      hasBuyPrice &&
-                      item.unitPrice !== '' &&
-                      Number(item.unitPrice) > 0 &&
-                      Number(item.unitPrice) < Number(item.purchasePrice);
-                    return (
-                      <tr key={idx}>
-                        <td>
+            <>
+              <div className="table-wrap cart-desktop-table" style={{ marginTop: 12 }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th style={{ minWidth: 160 }}>Item Name</th>
+                      <th style={{ width: 96 }}>Unit</th>
+                      <th style={{ width: 88 }}>Qty</th>
+                      <th className="text-right" style={{ width: 98 }}>
+                        Buy (खरेदी)
+                      </th>
+                      <th style={{ width: 112 }}>Rate (₹)</th>
+                      <th className="text-right" style={{ width: 105 }}>Total</th>
+                      <th style={{ width: 40 }} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {form.items.map((item, idx) => {
+                      const rowErr = errors.itemErrors?.[idx] || {};
+                      const hasBuyPrice = item.purchasePrice !== null && item.purchasePrice !== undefined;
+                      const belowCost =
+                        hasBuyPrice &&
+                        item.unitPrice !== '' &&
+                        Number(item.unitPrice) > 0 &&
+                        Number(item.unitPrice) < Number(item.purchasePrice);
+                      return (
+                        <tr key={idx}>
+                          <td>
+                            <input
+                              type="text"
+                              className={`form-input ${rowErr.itemName ? 'input-invalid' : ''}`}
+                              placeholder="Item name"
+                              value={item.itemName}
+                              onChange={(e) => updateItem(idx, 'itemName', e.target.value)}
+                            />
+                            {!item.productId && <div className="muted-sub">Custom item</div>}
+                            <FieldError message={rowErr.itemName} />
+                          </td>
+                          <td>
+                            <select
+                              className="form-select"
+                              value={item.unit}
+                              onChange={(e) => updateItem(idx, 'unit', e.target.value)}
+                            >
+                              {UNITS.map((u) => (
+                                <option key={u} value={u}>
+                                  {u}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              step="0.001"
+                              className={`form-input ${rowErr.quantity ? 'input-invalid' : ''}`}
+                              value={item.quantity}
+                              onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
+                            />
+                            <FieldError message={rowErr.quantity} />
+                          </td>
+                          <td
+                            className="text-right font-mono muted-sub"
+                            title="Read-only purchase price (not shown on customer PDF)"
+                            style={{ whiteSpace: 'nowrap' }}
+                          >
+                            {hasBuyPrice ? formatCurrency(item.purchasePrice) : '—'}
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              step="0.01"
+                              className={`form-input ${rowErr.unitPrice ? 'input-invalid' : ''}`}
+                              value={item.unitPrice}
+                              onChange={(e) => updateItem(idx, 'unitPrice', e.target.value)}
+                            />
+                            <FieldError message={rowErr.unitPrice} />
+                            {!rowErr.unitPrice && belowCost && (
+                              <span className="field-warning">Below cost!</span>
+                            )}
+                          </td>
+                          <td className="text-right font-mono" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                            {formatCurrency(Number(item.quantity || 0) * Number(item.unitPrice || 0))}
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-icon"
+                              onClick={() => removeItem(idx)}
+                              aria-label="Remove item"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Phone-friendly stacked card view */}
+              <div className="cart-mobile-list">
+                {form.items.map((item, idx) => {
+                  const rowErr = errors.itemErrors?.[idx] || {};
+                  const hasBuyPrice = item.purchasePrice !== null && item.purchasePrice !== undefined;
+                  const belowCost =
+                    hasBuyPrice &&
+                    item.unitPrice !== '' &&
+                    Number(item.unitPrice) > 0 &&
+                    Number(item.unitPrice) < Number(item.purchasePrice);
+                  const lineTotal = Number(item.quantity || 0) * Number(item.unitPrice || 0);
+                  return (
+                    <div key={idx} className="cart-mobile-item">
+                      <div className="cart-mobile-head">
+                        <div className="form-group" style={{ flex: 1, minWidth: 0 }}>
+                          <label className="form-label">Item Name</label>
                           <input
                             type="text"
                             className={`form-input ${rowErr.itemName ? 'input-invalid' : ''}`}
@@ -243,10 +335,42 @@ export default function QuotationFormModal({
                             value={item.itemName}
                             onChange={(e) => updateItem(idx, 'itemName', e.target.value)}
                           />
-                          {!item.productId && <div className="muted-sub">Custom item</div>}
                           <FieldError message={rowErr.itemName} />
-                        </td>
-                        <td>
+                          <div className="muted-sub" style={{ marginTop: 2 }}>
+                            {item.productId
+                              ? hasBuyPrice
+                                ? `Buy (खरेदी): ${formatCurrency(item.purchasePrice)}`
+                                : 'Inventory item'
+                              : 'Custom item (not in inventory)'}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-icon"
+                          style={{ marginTop: 20, flexShrink: 0 }}
+                          onClick={() => removeItem(idx)}
+                          aria-label={`Remove ${item.itemName || 'item'}`}
+                        >
+                          <TrashIcon size={17} />
+                        </button>
+                      </div>
+
+                      <div className="cart-mobile-inputs">
+                        <div className="form-group">
+                          <label className="form-label">Qty</label>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.001"
+                            className={`form-input ${rowErr.quantity ? 'input-invalid' : ''}`}
+                            value={item.quantity}
+                            onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
+                          />
+                          <FieldError message={rowErr.quantity} />
+                        </div>
+
+                        <div className="form-group">
+                          <label className="form-label">Unit</label>
                           <select
                             className="form-select"
                             value={item.unit}
@@ -258,55 +382,36 @@ export default function QuotationFormModal({
                               </option>
                             ))}
                           </select>
-                        </td>
-                        <td>
-                          <input
-                            type="number"
-                            step="0.001"
-                            className={`form-input ${rowErr.quantity ? 'input-invalid' : ''}`}
-                            value={item.quantity}
-                            onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
-                          />
-                          <FieldError message={rowErr.quantity} />
-                        </td>
-                        <td
-                          className="text-right font-mono muted-sub"
-                          title="Read-only purchase price (not shown on customer PDF)"
-                          style={{ whiteSpace: 'nowrap' }}
-                        >
-                          {hasBuyPrice ? formatCurrency(item.purchasePrice) : '—'}
-                        </td>
-                        <td>
-                          <input
-                            type="number"
-                            step="0.01"
-                            className={`form-input ${rowErr.unitPrice ? 'input-invalid' : ''}`}
-                            value={item.unitPrice}
-                            onChange={(e) => updateItem(idx, 'unitPrice', e.target.value)}
-                          />
-                          <FieldError message={rowErr.unitPrice} />
-                          {!rowErr.unitPrice && belowCost && (
-                            <span className="field-warning">Below cost!</span>
-                          )}
-                        </td>
-                        <td className="text-right font-mono" style={{ fontWeight: 700 }}>
-                          {formatCurrency(Number(item.quantity || 0) * Number(item.unitPrice || 0))}
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-icon"
-                            onClick={() => removeItem(idx)}
-                          >
-                            <TrashIcon />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Rate (₹)</label>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.01"
+                          className={`form-input ${rowErr.unitPrice ? 'input-invalid' : ''}`}
+                          value={item.unitPrice}
+                          onChange={(e) => updateItem(idx, 'unitPrice', e.target.value)}
+                        />
+                        <FieldError message={rowErr.unitPrice} />
+                        {!rowErr.unitPrice && belowCost && (
+                          <span className="field-warning">Below cost!</span>
+                        )}
+                      </div>
+
+                      <div className="cart-mobile-total">
+                        <span className="muted-sub">Line Total</span>
+                        <strong className="font-mono" style={{ fontSize: 15 }}>
+                          {formatCurrency(lineTotal)}
+                        </strong>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
 
@@ -322,9 +427,11 @@ export default function QuotationFormModal({
           <FieldError message={errors.notes} />
         </div>
 
-        <div className="summary-row grand">
+        <div className="summary-row grand" style={{ gap: 12 }}>
           <span>एकूण अंदाजे रक्कम (Estimated Total):</span>
-          <span className="font-mono">{formatCurrency(totalAmount)}</span>
+          <span className="font-mono" style={{ whiteSpace: 'nowrap' }}>
+            {formatCurrency(totalAmount)}
+          </span>
         </div>
       </form>
     </Modal>

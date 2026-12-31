@@ -99,7 +99,7 @@ export default function Layout({ activePage, onNavigate, onLogout, shopSettings,
 
       <div className="main-area">
         <header className="mobile-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
             <button
               type="button"
               className="btn btn-secondary btn-icon"
@@ -118,13 +118,15 @@ export default function Layout({ activePage, onNavigate, onLogout, shopSettings,
               <strong>{shopSettings?.shopName || 'MSK Electric'}</strong>
             </button>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => handleSelect('new-bill')}
-          >
-            + New Bill
-          </button>
+          {(activePage === 'dashboard' || activePage === 'new-bill') && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => handleSelect('new-bill')}
+            >
+              + New Bill
+            </button>
+          )}
         </header>
 
         <main className="main-content">{children}</main>
